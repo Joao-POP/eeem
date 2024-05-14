@@ -1,11 +1,21 @@
 #include "disassembler.h"
 
+static const char reg_names[][2] = {"B", "C", "D", "E", "H", "L", "M", "A"};
+static const char reg_pairs[][3] = {"BC", "DE", "HL", "SP"};
+static const char mnemonics[][5] = {
+    "ACI ", "ADC ", "ADD ", "ADI ", "ANA ", "ANI ", "C",    "CALL",
+    "CMA ", "CMC ", "CMP ", "CPI ", "DAA ", "DAD ", "DCR ", "DCX ",
+    "DI  ", "EI  ", "HLT ", "IN  ", "INR ", "INX ", "J",    "JMP ",
+    "LDA ", "LDAX", "LHLD", "LXI ", "MOV ", "MVI ", "NOP ", "ORA ",
+    "ORI ", "OUT ", "PCHL", "POP ", "PUSH", "R",    "RAL ", "RAR ",
+    "RET ", "RLC ", "RRC ", "RST ", "SBB ", "SBI ", "SHLD", "SPHL",
+    "STA ", "STAX", "STC ", "SUB ", "SUI ", "XCHG", "XRA ", "XTHL"};
+static const char conditions[][3] = {"NZ", "Z ", "NC", "C ",
+                                     "PO", "PE", "P ", "M "};
+
 uint8_t unwrap_dest(uint8_t const opcode) { return opcode >> 3 & 0b111; }
-
 uint8_t unwrap_source(uint8_t const opcode) { return opcode & 0b111; }
-
-uint8_t unwrap_reg_pair(uint8_t const opcode) { return opcode >> 4 & 0b11; }
-
+uint8_t unwrap_rp(uint8_t const opcode) { return opcode >> 4 & 0b11; }
 uint8_t unwrap_cond(uint8_t const opcode) { return unwrap_dest(opcode); }
 
 void disassemble(struct Format *fmt, uint8_t *const ins_buf) {
@@ -326,8 +336,8 @@ void disassemble(struct Format *fmt, uint8_t *const ins_buf) {
 void format(struct Format *const fmt, uint8_t *const ins_buf) {
   uint8_t const opcode = ins_buf[fmt->location - fmt->ins_size];
 
-  printf("[%0*zx] \x1B[2m%02x\x1B[0m %s", fmt->location_width, fmt->location,
-         opcode, mnemonics[fmt->mnemonic]);
+  printf("[%0*zx] \x1B[2m%02x\x1B[0m %s", fmt->location_width,
+         fmt->location - fmt->ins_size, opcode, mnemonics[fmt->mnemonic]);
 
   if (fmt->flags >> HasCond & 1)
     printf("\x1B[1;33m%s\x1B[0m ", conditions[unwrap_cond(opcode)]);
@@ -338,21 +348,21 @@ void format(struct Format *const fmt, uint8_t *const ins_buf) {
     printf("%s ", reg_names[unwrap_dest(opcode)]);
 
   if (fmt->flags >> HasSource & 1)
-    printf("%s ", reg_names[unwrap_dest(opcode)]);
+    printf("%s ", reg_names[unwrap_source(opcode)]);
 
   if (fmt->flags >> HasRegPair & 1)
-    printf("%s ", reg_pairs[unwrap_reg_pair(opcode)]);
+    printf("%s ", reg_pairs[unwrap_rp(opcode)]);
 
   if (fmt->flags >> HasAddr & 1)
     printf("$%02x%02x ", ins_buf[(fmt->location - fmt->ins_size) + 2],
-           ins_buf[fmt->location + 1]);
+           ins_buf[(fmt->location - fmt->ins_size) + 1]);
 
   if (fmt->flags >> HasImm8 & 1)
     printf("#$%02x ", ins_buf[(fmt->location - fmt->ins_size) + 1]);
 
   if (fmt->flags >> HasImm16 & 1)
     printf("#$%02x%02x ", ins_buf[(fmt->location - fmt->ins_size) + 2],
-           ins_buf[fmt->location + 1]);
+           ins_buf[fmt->location - fmt->ins_size + 1]);
 
   if (fmt->flags >> HasPort & 1)
     printf("$%02x", ins_buf[(fmt->location - fmt->ins_size) + 1]);
