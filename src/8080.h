@@ -31,6 +31,38 @@ enum Opcode {
   EI = 0xfb,
 };
 
+enum _00Opcode {
+  LXI = 0x01,
+  STAX = 0x02,
+  INX = 0x03,
+  INR = 0x04,
+  DCR = 0x05,
+  MVI = 0x06,
+  DAD = 0x09,
+  LDAX = 0x0a,
+  DCX = 0x0b,
+};
+
+enum _11Opcode {
+  R = 0x00,
+  POP = 0x01,
+  J = 0x02,
+  __C = 0x04,
+  PUSH = 0x05,
+  RST = 0x07,
+};
+
+enum ALU_Opcode {
+  AD = 0x00,
+  AC = 0x01,
+  SU = 0x02,
+  SB = 0x03,
+  AN = 0x04,
+  XR = 0x05,
+  OR = 0x06,
+  CM = 0x07
+};
+
 enum Register {
   B = 0b000,
   C = 0b001,
@@ -42,12 +74,14 @@ enum Register {
   A = 0b111,
 };
 
+/*
 enum RegisterPair {
   BC = 0b00,
   DE = 0b01,
   HL = 0b10,
   SP = 0b11,
 };
+*/
 
 enum Status {
   _S,
@@ -60,11 +94,21 @@ enum Status {
 struct State {
   bool int_enable;
   uint8_t reg[8], status;
-  uint16_t sp, pc, *rp;
+  uint16_t sp, pc;
 };
 
-static const uint8_t reg_pair_map[4] = {0b000, 0b010, 0b100, 0b110};
-
 void execute(struct State *state, uint8_t *mem_buf);
+uint8_t unwrap_dest(uint8_t const opcode);
+uint8_t unwrap_source(uint8_t const opcode);
+uint8_t unwrap_rp(uint8_t const opcode);
+uint8_t unwrap_cond(uint8_t const opcode);
+bool is_zero(struct State *state);
+bool is_not_zero(struct State *state);
+bool is_carry(struct State *state);
+bool is_not_carry(struct State *state);
+bool is_parity(struct State *state);
+bool is_not_parity(struct State *state);
+bool is_sign(struct State *state);
+bool is_not_sign(struct State *state);
 
 #endif // _8080_H
