@@ -2,6 +2,7 @@
 #define DISASSEMBLER_H 1
 
 #include "pch.h"
+#include "8080.h"
 
 enum {
   HasSource,
@@ -81,23 +82,6 @@ struct Format {
   size_t location;
 };
 
-static const char reg_names[][2] = {"B", "C", "D", "E", "H", "L", "M", "A"};
-static const char reg_pairs[][3] = {"BC", "DE", "HL", "SP"};
-static const char mnemonics[][5] = {
-    "ACI ", "ADC ", "ADD ", "ADI ", "ANA ", "ANI ", "C",    "CALL",
-    "CMA ", "CMC ", "CMP ", "CPI ", "DAA ", "DAD ", "DCR ", "DCX ",
-    "DI  ", "EI  ", "HLT ", "IN  ", "INR ", "INX ", "J",    "JMP ",
-    "LDA ", "LDAX", "LHLD", "LXI ", "MOV ", "MVI ", "NOP ", "ORA ",
-    "ORI ", "OUT ", "PCHL", "POP ", "PUSH", "R",    "RAL ", "RAR ",
-    "RET ", "RLC ", "RRC ", "RST ", "SBB ", "SBI ", "SHLD", "SPHL",
-    "STA ", "STAX", "STC ", "SUB ", "SUI ", "XCHG", "XRA ", "XTHL"};
-static const char conditions[][3] = {"NZ", "Z ", "NC", "C ",
-                                     "PO", "PE", "P ", "M "};
-
-uint8_t unwrap_dest(uint8_t const opcode);
-uint8_t unwrap_source(uint8_t const opcode);
-uint8_t unwrap_reg_pair(uint8_t const opcode);
-uint8_t unwrap_cond(uint8_t const opcode);
 void disassemble(struct Format *fmt, uint8_t *const ins_buf);
 void format(struct Format *const fmt, uint8_t *const ins_buf);
 
