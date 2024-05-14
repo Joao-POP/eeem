@@ -1,8 +1,13 @@
 #include "8080.h"
 
+static const int rp[4] = {0b00, 0b10, 0b100, 0b110};
+static bool (*cond[])(struct State *state) = {
+    is_not_zero,   is_zero,   is_not_carry, is_carry,
+    is_not_parity, is_parity, is_not_sign,  is_sign};
+
 void execute(struct State *const state, uint8_t *mem_buf) {
   uint8_t opcode = mem_buf[state->pc];
-  uint16_t addr = 0, word = 0;
+  uint16_t tmp = 0;
 
   switch (opcode) {
   case NOP:
@@ -28,10 +33,11 @@ void execute(struct State *const state, uint8_t *mem_buf) {
 
     break;
   case SHLD:
-    addr = (uint16_t)mem_buf[state->pc + 2] << 8 |
-           (uint16_t)mem_buf[state->pc + 1];
-    mem_buf[addr] = state->reg[L];
-    mem_buf[addr + 1] = state->reg[H];
+    tmp = (uint16_t)mem_buf[state->pc + 2] << 8 |
+          (uint16_t)mem_buf[state->pc + 1];
+    mem_buf[tmp] = state->reg[L];
+    mem_buf[tmp + 1] = state->reg[H];
+    state->pc += 2;
 
     break;
   case DAA:
@@ -45,10 +51,11 @@ void execute(struct State *const state, uint8_t *mem_buf) {
 
     break;
   case LHLD:
-    addr = (uint16_t)mem_buf[state->pc + 2] << 8 |
-           (uint16_t)mem_buf[state->pc + 1];
-    state->reg[L] = mem_buf[addr];
-    state->reg[H] = mem_buf[addr + 1];
+    tmp = (uint16_t)mem_buf[state->pc + 2] << 8 |
+          (uint16_t)mem_buf[state->pc + 1];
+    state->reg[L] = mem_buf[tmp];
+    state->reg[H] = mem_buf[tmp + 1];
+    state->pc += 2;
 
     break;
   case CMA:
@@ -56,9 +63,10 @@ void execute(struct State *const state, uint8_t *mem_buf) {
 
     break;
   case STA:
-    addr = (uint16_t)mem_buf[state->pc + 2] << 8 |
-           (uint16_t)mem_buf[state->pc + 1];
-    mem_buf[addr] = state->reg[A];
+    tmp = (uint16_t)mem_buf[state->pc + 2] << 8 |
+          (uint16_t)mem_buf[state->pc + 1];
+    mem_buf[tmp] = state->reg[A];
+    state->pc += 2;
 
     break;
   case STC:
@@ -66,9 +74,10 @@ void execute(struct State *const state, uint8_t *mem_buf) {
 
     break;
   case LDA:
-    addr = (uint16_t)mem_buf[state->pc + 2] << 8 |
-           (uint16_t)mem_buf[state->pc + 1];
-    state->reg[A] = mem_buf[addr];
+    tmp = (uint16_t)mem_buf[state->pc + 2] << 8 |
+          (uint16_t)mem_buf[state->pc + 1];
+    state->reg[A] = mem_buf[tmp];
+    state->pc += 2;
 
     break;
   case CMC:
@@ -78,9 +87,9 @@ void execute(struct State *const state, uint8_t *mem_buf) {
   case HLT:
     break;
   case JMP:
-    addr = (uint16_t)mem_buf[state->pc + 2] << 8 |
-           (uint16_t)mem_buf[state->pc + 1];
-    state->pc = addr;
+    tmp = (uint16_t)mem_buf[state->pc + 2] << 8 |
+          (uint16_t)mem_buf[state->pc + 1];
+    state->pc = tmp - 1;
 
     break;
   case RET:
@@ -90,24 +99,26 @@ void execute(struct State *const state, uint8_t *mem_buf) {
 
     break;
   case CALL:
-    addr = (uint16_t)mem_buf[state->pc + 2] << 8 |
-           (uint16_t)mem_buf[state->pc + 1];
-    mem_buf[addr] = state->reg[A];
+    tmp = (uint16_t)mem_buf[state->pc + 2] << 8 |
+          (uint16_t)mem_buf[state->pc + 1];
+    mem_buf[tmp] = state->reg[A];
     mem_buf[state->sp - 1] = (uint8_t)state->pc >> 8;
     mem_buf[state->sp - 2] = (uint8_t)state->pc;
     state->sp -= 2;
-    state->pc = addr;
+    state->pc = tmp - 1;
 
     break;
   case OUT: /* Unimplemented */
   case IN:
+    state->pc += 1;
+
     break;
   case XTHL:
     /* HL <-> (SP) */
-    word = (uint16_t)mem_buf[state->sp] << 8 | (uint16_t)mem_buf[state->sp + 1];
+    tmp = (uint16_t)mem_buf[state->sp] << 8 | (uint16_t)mem_buf[state->sp + 1];
     state->sp = (uint16_t)state->reg[L] << 8 | (uint16_t)state->reg[H];
-    state->reg[L] = (uint8_t)word >> 8;
-    state->reg[H] = (uint8_t)word;
+    state->reg[L] = (uint8_t)tmp >> 8;
+    state->reg[H] = (uint8_t)tmp;
 
     break;
   case PCHL:
@@ -115,9 +126,9 @@ void execute(struct State *const state, uint8_t *mem_buf) {
 
     break;
   case XCHG:
-    word = (uint16_t)state->reg[H] << 8 | (uint16_t)state->reg[L];
-    state->reg[D] = (uint8_t)word >> 8;
-    state->reg[L] = (uint8_t)word;
+    tmp = (uint16_t)state->reg[H] << 8 | (uint16_t)state->reg[L];
+    state->reg[D] = (uint8_t)tmp >> 8;
+    state->reg[L] = (uint8_t)tmp;
 
     break;
   case DI:
@@ -133,37 +144,209 @@ void execute(struct State *const state, uint8_t *mem_buf) {
 
     break;
   default:
-    if (opcode >> 6 & 0b00) {
-      if (opcode & 0b0001) { /* LXI */
-        state->reg[reg_pair_map[opcode >> 4 & 0b11]] = mem_buf[state->pc + 2];
-        state->reg[reg_pair_map[opcode >> 4 & 0b11] + 1] =
-            mem_buf[state->pc + 1];
-      } else if (opcode & 0b0010) { /* STAX */
-        mem_buf[reg_pair_map[opcode >> 4 & 0b11]] = state->reg[A];
-      } else if (opcode & 0b0011) { /* INX */
-        word = (state->reg[reg_pair_map[opcode >> 4 & 0b11]] << 8 |
-                state->reg[reg_pair_map[opcode >> 4 & 0b11] + 1]) +
-               1;
-        state->reg[reg_pair_map[opcode >> 4 & 0b11]] = word >> 8;
-        state->reg[reg_pair_map[opcode >> 4 & 0b11] + 1] = word;
-      } else if (opcode & 0b100) { /* INR */
-        state->reg[opcode >> 3 & 0b111] += 1;
-      } else if (opcode & 0b101) { /* DCR */
-        state->reg[opcode >> 3 & 0b111] -= 1;
-      } else if (opcode & 0b110) { /* MVI */
-        state->reg[opcode >> 3 & 0b111] = mem_buf[state->pc + 1];
-      } else if (opcode & 0b1001) { /* DAD */
-        word = state->reg[reg_pair_map[opcode >> 4 & 0b11]] << 8 |
-               state->reg[reg_pair_map[opcode >> 4 & 0b11] + 1];
-        word += state->reg[H] << 8 | state->reg[L];
-        state->reg[H] = word >> 8;
-        state->reg[L] = word;
-      } else if (opcode & 0b1010) { /* LDAX */
-        state->reg[A] =
-            mem_buf[state->reg[reg_pair_map[opcode >> 4 & 0b11]] << 8 |
-                    state->reg[reg_pair_map[opcode >> 4 & 0b11] + 1]];
+    switch (opcode >> 6 & 0b11) {
+    case 0b00:
+      switch (opcode & 0b1111) {
+      case LXI:
+        tmp = rp[unwrap_rp(opcode)];
+        state->reg[tmp] = mem_buf[state->pc + 1];
+        state->reg[tmp + 1] = mem_buf[state->pc + 2];
+	state->pc += 2;
+
+        break;
+      case STAX:
+        tmp = rp[unwrap_rp(opcode)];
+        mem_buf[state->reg[tmp + 1] << 8 | state->reg[tmp]] = state->reg[A];
+
+        break;
+      case INX:
+      case DCX:
+        tmp = rp[unwrap_rp(opcode)];
+        *(uint16_t *)&state->reg[rp[tmp]] =
+            (state->reg[rp[tmp]] << 8 | state->reg[rp[tmp]]) +
+                    (opcode >> 3 & 0b1)
+                ? -1
+                : 1;
+
+        break;
+      case DAD:
+        tmp = rp[unwrap_rp(opcode)];
+        *(uint16_t *)&state->reg[L] =
+            (state->reg[H] << 8 | state->reg[L]) +
+            (state->reg[rp[tmp]] << 8 | state->reg[rp[tmp]]);
+
+	state->pc += 2;
+        break;
+      case LDAX:
+        tmp = rp[unwrap_rp(opcode)];
+        state->reg[A] = mem_buf[state->reg[tmp] << 8 | state->reg[tmp + 1]];
+
+        break;
+      default:
+        switch (opcode & 0b111) {
+        case INR:
+        case DCR:
+          state->reg[unwrap_dest(opcode)] += (opcode & 0b1) ? -1 : 1;
+
+          break;
+        case MVI:
+          state->reg[unwrap_dest(opcode)] = mem_buf[state->pc + 1];
+	  state->pc += 1;
+
+          break;
+        }
+
+        break;
       }
+
+      break;
     }
+
+    break;
+  case 0b01:
+    state->reg[unwrap_dest(opcode)] = state->reg[unwrap_source(opcode)];
+
+    break;
+  case 0b10:
+    tmp = state->reg[unwrap_source(opcode)];
+
+    switch (opcode >> 3 & 0b111) {
+    case AD:
+      state->reg[A] += state->reg[tmp];
+
+      break;
+    case AC:
+      state->reg[A] =
+          state->reg[A] + state->reg[tmp] + (state->status >> _C & 1);
+
+      break;
+    case SU:
+      state->reg[A] -= state->reg[tmp];
+
+      break;
+    case SB:
+      state->reg[A] =
+          state->reg[A] - state->reg[tmp] - (state->status >> _C & 1);
+
+      break;
+    case AN:
+      state->reg[A] &= state->reg[tmp];
+
+      break;
+    case XR:
+      state->reg[A] ^= state->reg[tmp];
+
+      break;
+    case OR:
+      state->reg[A] |= state->reg[tmp];
+
+      break;
+    case CM:
+      tmp = state->reg[A] - state->reg[tmp];
+      state->status &= ~(1 << _Z) | (tmp < 0 ? 1 : 0) << _Z;
+
+      break;
+    }
+
+    break;
+  case 0b11:
+    switch (opcode & 0b111) {
+    case R:
+      if (cond[unwrap_cond(opcode)](state)) {
+        state->pc = mem_buf[state->sp];
+        state->sp += 2;
+      }
+
+      break;
+    case POP:
+      tmp = rp[unwrap_rp(opcode)];
+      *(uint16_t *)&state->reg[rp[tmp]] = mem_buf[state->sp];
+      state->sp += 2;
+
+      break;
+    case J:
+      if (cond[unwrap_cond(opcode)](state))
+        state->pc = (mem_buf[state->pc + 2] << 8 | mem_buf[state->pc + 1]) - 1;
+
+      break;
+    case __C:
+      if (cond[unwrap_cond(opcode)](state)) {
+        state->sp -= 2;
+        mem_buf[state->sp] = (uint8_t)state->pc;
+        mem_buf[state->sp + 1] = (uint8_t)state->pc >> 8;
+        state->pc = (mem_buf[state->pc + 2] << 8 | mem_buf[state->pc + 1]) - 1;
+      }
+
+      break;
+    case PUSH:
+      state->sp -= 2;
+      tmp = rp[unwrap_rp(opcode)];
+      *(uint16_t *)&mem_buf[state->sp] =
+          state->reg[tmp + 1] << 8 | state->reg[tmp];
+
+      break;
+    case RST:
+      state->sp -= 2;
+      mem_buf[state->sp] = (uint8_t)state->pc;
+      mem_buf[state->sp + 1] = (uint8_t)state->pc >> 8;
+      state->pc = (opcode >> 3 & 0b111) * 8 - 1;
+
+      break;
+    default:
+      switch (opcode >> 3 & 0b111) {
+      case AD:
+        state->reg[A] += mem_buf[state->pc + 1];
+
+        break;
+      case AC:
+        state->reg[A] =
+            state->reg[A] + mem_buf[state->pc + 1] + (state->status >> _C & 1);
+
+        break;
+      case SU:
+        state->reg[A] -= mem_buf[state->pc + 1];
+
+        break;
+      case SB:
+        state->reg[A] =
+            state->reg[A] - mem_buf[state->pc + 1] - (state->status >> _C & 1);
+
+        break;
+      case AN:
+        state->reg[A] &= mem_buf[state->pc + 1];
+
+        break;
+      case XR:
+        state->reg[A] ^= mem_buf[state->pc + 1];
+
+        break;
+      case OR:
+        state->reg[A] |= mem_buf[state->pc + 1];
+
+        break;
+      case CM:
+        tmp = state->reg[A] - mem_buf[state->pc + 1];
+        state->status &= ~(1 << _Z) | (tmp < 0 ? 1 : 0) << _Z;
+
+        break;
+      }
+
+      state->pc += 1;
+
+      break;
+    }
+
     break;
   }
+
+  state->pc += 1;
 }
+
+bool is_zero(struct State *state) { return state->status >> _Z & 1; }
+bool is_not_zero(struct State *state) { return !is_zero(state); }
+bool is_carry(struct State *state) { return state->status >> _C & 1; }
+bool is_not_carry(struct State *state) { return !is_carry(state); }
+bool is_parity(struct State *state) { return state->status >> _P; }
+bool is_not_parity(struct State *state) { return !is_parity(state); }
+bool is_sign(struct State *state) { return state->status >> _S & 1; }
+bool is_not_sign(struct State *state) { return !is_sign(state); }
