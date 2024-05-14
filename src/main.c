@@ -1,6 +1,5 @@
 #include "8080.h"
 #include "disassembler.h"
-#include "pch.h"
 
 #define OPTSTR "dh"
 #define USAGE "Usage: eeem [-d] <rom>\n"
@@ -69,6 +68,10 @@ int main(int argc, char *argv[]) {
         format(&fmt, rom_buf);
       }
     } else {
+      struct State state = {0};
+      while (state.pc < rom_size) {
+        execute(&state, rom_buf);
+      }
     }
   }
 
