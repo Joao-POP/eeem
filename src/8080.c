@@ -101,7 +101,6 @@ void execute(struct State *const state, uint8_t *mem_buf) {
   case CALL:
     tmp = (uint16_t)mem_buf[state->pc + 2] << 8 |
           (uint16_t)mem_buf[state->pc + 1];
-    mem_buf[tmp] = state->reg[A];
     mem_buf[state->sp - 1] = (uint8_t)state->pc >> 8;
     mem_buf[state->sp - 2] = (uint8_t)state->pc;
     state->sp -= 2;
@@ -203,7 +202,7 @@ void execute(struct State *const state, uint8_t *mem_buf) {
     }
 
     break;
-  case 0b01:
+  case 0b01: /* MOV */
     state->reg[unwrap_dest(opcode)] = state->reg[unwrap_source(opcode)];
 
     break;
@@ -272,8 +271,8 @@ void execute(struct State *const state, uint8_t *mem_buf) {
     case __C:
       if (cond[unwrap_cond(opcode)](state)) {
         state->sp -= 2;
-        mem_buf[state->sp] = (uint8_t)state->pc;
-        mem_buf[state->sp + 1] = (uint8_t)state->pc >> 8;
+        mem_buf[state->sp] = (uint8_t)state->pc >> 8;
+        mem_buf[state->sp + 1] = (uint8_t)state->pc;
         state->pc = (mem_buf[state->pc + 2] << 8 | mem_buf[state->pc + 1]) - 1;
       }
 
@@ -287,8 +286,8 @@ void execute(struct State *const state, uint8_t *mem_buf) {
       break;
     case RST:
       state->sp -= 2;
-      mem_buf[state->sp] = (uint8_t)state->pc;
-      mem_buf[state->sp + 1] = (uint8_t)state->pc >> 8;
+      mem_buf[state->sp] = (uint8_t)state->pc >> 8;
+      mem_buf[state->sp + 1] = (uint8_t)state->pc;
       state->pc = (opcode >> 3 & 0b111) * 8 - 1;
 
       break;
