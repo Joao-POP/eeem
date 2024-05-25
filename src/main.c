@@ -36,6 +36,7 @@ int main(int argc, char *argv[]) {
     rom_file_size = ftell(rom_file);
     rewind(rom_file);
     fread(cfg.rom, sizeof(uint8_t), rom_file_size, rom_file);
+    cfg.rom_size = rom_file_size;
 
     run(cfg);
 
