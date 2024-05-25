@@ -11,6 +11,7 @@ enum Mode {
 
 struct Config {
   enum Mode mode;
+  size_t rom_size;
   uint8_t *rom;
 };
 
