@@ -1,25 +1,18 @@
 #include "eeem.h"
 #include "emulator.h"
 
-void run(struct Config cfg) {
+void run(struct Config cfg, uint8_t *ram) {
   struct Hook hook;
-  struct State state = {0};
-  uint8_t *ram = NULL;
+  struct State state = {false, {0}, 0, 65534, 0};
 
   switch (cfg.mode) {
   case Disassemble:
     break;
   case Emulate:
     attach_emulator_hook(&hook);
-    ram = malloc(sizeof(uint8_t) * 100000);
-
-    if (!ram) {
-      perror("malloc");
-      return;
-    }
 
     while (state.pc < cfg.rom_size) {
-      match(&state, &hook, cfg.rom, ram);
+      match(&state, &hook, ram);
     }
 
     break;
@@ -27,6 +20,4 @@ void run(struct Config cfg) {
     printf("Ignoring...\n");
     break;
   }
-
-  free(ram);
 }

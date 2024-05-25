@@ -97,9 +97,15 @@ void call(struct State *state, uint8_t *ram, uint8_t addr_lo, uint8_t addr_hi) {
   state->pc = addr_lo | addr_hi << 8;
 }
 
-void in(struct State *state, uint8_t port) { state->pc++; }
+void in(struct State *state, uint8_t port) {
+  printf("Receiving input from pin %d\n", port);
+  state->pc++;
+}
 
-void out(struct State *state, uint8_t port) { state->pc++; }
+void out(struct State *state, uint8_t port) {
+  printf("Outputting to pin %d\n", port);
+  state->pc++;
+}
 
 void xthl(struct State *state, uint8_t *ram) {
   uint8_t h = state->reg[H], l = state->reg[L];
@@ -237,7 +243,7 @@ void ora(struct State *state, uint8_t src) {
 }
 
 void cmp(struct State *state, uint8_t src) {
-  uint8_t tmp = state->reg[A] - state->reg[tmp];
+  uint8_t tmp = state->reg[A] - state->reg[src];
   state->status &= ~(1 << _Z) | (tmp < 0 ? 1 : 0) << _Z;
   state->pc++;
 };
@@ -325,7 +331,7 @@ void ori(struct State *state, uint8_t data) {
 }
 
 void cpi(struct State *state, uint8_t data) {
-  uint8_t tmp = state->reg[A] - state->reg[tmp];
+  uint8_t tmp = state->reg[A] - data;
   state->status &= ~(1 << _Z) | (tmp < 0 ? 1 : 0) << _Z;
   state->pc++;
 }

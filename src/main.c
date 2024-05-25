@@ -23,6 +23,10 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  // allocate array, copy rom to array, run(cfg, array)
+  uint8_t *ram = NULL;
+  size_t ram_size = 0;
+
   for (int i = optind; i < argc; i++) {
     FILE *rom_file = fopen(argv[i], "r");
     size_t rom_file_size = 0;
@@ -35,14 +39,25 @@ int main(int argc, char *argv[]) {
     fseek(rom_file, 0L, SEEK_END);
     rom_file_size = ftell(rom_file);
     rewind(rom_file);
-    fread(cfg.rom, sizeof(uint8_t), rom_file_size, rom_file);
+
+    if (rom_file_size > ram_size) {
+      ram = realloc(ram, rom_file_size);
+
+      if (!ram) {
+        perror("realloc");
+        return 1;
+      }
+    }
+
+    fread(ram, sizeof(uint8_t), rom_file_size, rom_file);
     cfg.rom_size = rom_file_size;
 
-    run(cfg);
+    run(cfg, ram);
 
     fclose(rom_file);
-    free(cfg.rom);
   }
+
+  free(ram);
 
   return 0;
 }

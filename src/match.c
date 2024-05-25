@@ -1,7 +1,6 @@
 #include "match.h"
 
-void match(struct State *const state, struct Hook *const hook,
-           uint8_t *const rom, uint8_t *ram) {
+void match(struct State *const state, struct Hook *const hook, uint8_t *ram) {
   uint8_t opcode = ram[state->pc];
 
   switch (opcode) {

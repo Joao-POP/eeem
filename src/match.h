@@ -71,6 +71,6 @@ struct Hook {
   void (*cpi)(struct State *state, uint8_t data);
 };
 
-void match(struct State *state, struct Hook *hook, uint8_t *rom, uint8_t *ram);
+void match(struct State *state, struct Hook *hook, uint8_t *ram);
 
 #endif // MATCH_H

@@ -12,9 +12,8 @@ enum Mode {
 struct Config {
   enum Mode mode;
   size_t rom_size;
-  uint8_t *rom;
 };
 
-void run(struct Config cfg);
+void run(struct Config cfg, uint8_t *ram);
 
 #endif
