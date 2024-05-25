@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(EEMM LANGUAGES C)
-add_executable(eeem src/main.c src/8080.c src/disassembler.c)
+project(EEEm LANGUAGES C)
+add_executable(eeem src/main.c src/eeem.c src/8080.c src/disassembler.c)
 target_link_libraries(eeem m)
 target_precompile_headers(eeem PUBLIC src/pch.h)
