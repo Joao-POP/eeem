@@ -1,3 +1,6 @@
+#ifndef _EEEM_H_
+#define _EEEM_H_
+
 #include "pch.h"
 
 enum Mode {
@@ -12,3 +15,5 @@ struct Config {
 };
 
 void run(struct Config cfg);
+
+#endif
