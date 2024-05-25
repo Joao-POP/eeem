@@ -92,7 +92,7 @@ enum Status {
 };
 
 struct State {
-  bool int_enable;
+  bool interrupt_enable;
   uint8_t reg[8], status;
   uint16_t sp, pc;
 };
