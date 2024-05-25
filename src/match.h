@@ -9,21 +9,26 @@ struct Hook {
   void (*rrc)(struct State *state);
   void (*ral)(struct State *state);
   void (*rar)(struct State *state);
-  void (*shld)(struct State *state, uint8_t addr_lo, uint8_t addr_hi);
+  void (*shld)(struct State *state, uint8_t *ram, uint8_t addr_lo,
+               uint8_t addr_hi);
   void (*daa)(struct State *state);
-  void (*lhld)(struct State *state, uint8_t addr_lo, uint8_t addr_hi);
+  void (*lhld)(struct State *state, uint8_t *ram, uint8_t addr_lo,
+               uint8_t addr_hi);
   void (*cma)(struct State *state);
-  void (*sta)(struct State *state, uint8_t addr_lo, uint8_t addr_hi);
+  void (*sta)(struct State *state, uint8_t *ram, uint8_t addr_lo,
+              uint8_t addr_hi);
   void (*stc)(struct State *state);
-  void (*lda)(struct State *state, uint8_t addr_lo, uint8_t addr_hi);
+  void (*lda)(struct State *state, uint8_t *ram, uint8_t addr_lo,
+              uint8_t addr_hi);
   void (*cmc)(struct State *state);
   void (*hlt)(struct State *state);
   void (*jmp)(struct State *state, uint8_t addr_lo, uint8_t addr_hi);
-  void (*ret)(struct State *state);
-  void (*call)(struct State *state, uint8_t addr_lo, uint8_t addr_hi);
+  void (*ret)(struct State *state, uint8_t *ram);
+  void (*call)(struct State *state, uint8_t *ram, uint8_t addr_lo,
+               uint8_t addr_hi);
   void (*in)(struct State *state, uint8_t port);
   void (*out)(struct State *state, uint8_t port);
-  void (*xthl)(struct State *state);
+  void (*xthl)(struct State *state, uint8_t *ram);
   void (*pchl)(struct State *state);
   void (*xchg)(struct State *state);
   void (*di)(struct State *state);
