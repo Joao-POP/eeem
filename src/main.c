@@ -1,20 +1,16 @@
-#include "8080.h"
-#include "disassembler.h"
-
-#define OPTSTR "dh"
-#define USAGE "Usage: eeem [-d] <rom>\n"
+#include "eeem.h"
 
 int main(int argc, char *argv[]) {
   int opt;
-  bool do_disassembly = 0;
+  struct Config cfg = {Emulate, 0};
 
-  while ((opt = getopt(argc, argv, OPTSTR)) != -1) {
+  while ((opt = getopt(argc, argv, "dh")) != -1) {
     switch (opt) {
-    case 'd':
-      do_disassembly = true;
+    case 'd': // disassemble
+      cfg.mode = Disassemble;
       break;
-    case 'h':
-      fputs(USAGE, stderr);
+    case 'h': // help
+      fputs("Usage: eeem [-d] <rom>\n", stderr);
       return 0;
     case '?':
       if (isprint(optopt))
@@ -27,54 +23,25 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  FILE *rom = NULL;
-  size_t rom_size = 0;
+  for (int i = optind; i < argc; i++) {
+    FILE *rom_file = fopen(argv[i], "r");
+    size_t rom_file_size = 0;
 
-  uint8_t *rom_buf = NULL;
-  size_t rom_buf_size = 0;
-
-  int i;
-
-  for (i = optind; i < argc; i++) {
-    rom = fopen(argv[i], "r");
-
-    if (!rom) {
-      fprintf(stderr, "Could not load ROM `%s'. Skipping.\n", argv[i]);
+    if (!rom_file) {
+      perror("fopen");
       continue;
     }
 
-    fseek(rom, 0L, SEEK_END);
-    rom_size = ftell(rom);
-    rewind(rom);
+    fseek(rom_file, 0L, SEEK_END);
+    rom_file_size = ftell(rom_file);
+    rewind(rom_file);
+    fread(cfg.rom, sizeof(uint8_t), rom_file_size, rom_file);
 
-    if (rom_size > rom_buf_size) {
-      rom_buf = realloc(rom_buf, rom_size);
-      rom_buf_size = rom_size;
-    }
+    run(cfg);
 
-    if (!rom_buf) {
-      perror("Allocation failed");
-      return 1;
-    }
-
-    fread(rom_buf, rom_size, sizeof(unsigned char), rom);
-    fclose(rom);
-
-    if (do_disassembly) {
-      struct Format fmt = {log(rom_size) / log(16) + 1};
-
-      while (fmt.location < rom_size) {
-        disassemble(&fmt, rom_buf);
-        format(&fmt, rom_buf);
-      }
-    } else {
-      struct State state = {0};
-      while (state.pc < rom_size) {
-        execute(&state, rom_buf);
-      }
-    }
+    fclose(rom_file);
+    free(cfg.rom);
   }
 
-  free(rom_buf);
   return 0;
 }
