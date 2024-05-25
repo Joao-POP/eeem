@@ -36,11 +36,11 @@ struct Hook {
   void (*ei)(struct State *state);
   void (*lxi)(struct State *state, uint8_t rp, uint8_t data_lo,
               uint8_t data_hi);
-  void (*stax)(struct State *state, uint8_t rp);
+  void (*stax)(struct State *state, uint8_t *ram, uint8_t rp);
   void (*inx)(struct State *state, uint8_t rp);
   void (*dcx)(struct State *state, uint8_t rp);
   void (*dad)(struct State *state, uint8_t rp);
-  void (*ldax)(struct State *state, uint8_t rp);
+  void (*ldax)(struct State *state, uint8_t *ram, uint8_t rp);
   void (*inr)(struct State *state, uint8_t dest);
   void (*dcr)(struct State *state, uint8_t dest);
   void (*mvi)(struct State *state, uint8_t dest, uint8_t data);
@@ -53,14 +53,14 @@ struct Hook {
   void (*xra)(struct State *state, uint8_t src);
   void (*ora)(struct State *state, uint8_t src);
   void (*cmp)(struct State *state, uint8_t src);
-  void (*r)(struct State *state, uint8_t cond);
-  void (*pop)(struct State *state, uint8_t rp);
+  void (*r)(struct State *state, uint8_t *ram, uint8_t cond);
+  void (*pop)(struct State *state, uint8_t *ram, uint8_t rp);
   void (*j)(struct State *state, uint8_t cond, uint8_t addr_lo,
             uint8_t addr_hi);
-  void (*c)(struct State *state, uint8_t cond, uint8_t addr_lo,
+  void (*c)(struct State *state, uint8_t *ram, uint8_t cond, uint8_t addr_lo,
             uint8_t addr_hi);
-  void (*push)(struct State *state, uint8_t rp);
-  void (*rst)(struct State *state, uint8_t number);
+  void (*push)(struct State *state, uint8_t *ram, uint8_t rp);
+  void (*rst)(struct State *state, uint8_t *ram, uint8_t number);
   void (*adi)(struct State *state, uint8_t data);
   void (*aci)(struct State *state, uint8_t data);
   void (*sui)(struct State *state, uint8_t data);
