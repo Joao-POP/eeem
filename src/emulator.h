@@ -3,6 +3,6 @@
 
 #include "match.h"
 
-void emulator_hook(struct Hook *hook);
+void attach_emulator_hook(struct Hook *hook);
 
 #endif
