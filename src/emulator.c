@@ -330,7 +330,7 @@ void cpi(struct State *state, uint8_t data) {
   state->pc++;
 }
 
-void emulator_hook(struct Hook *hook) {
+void attach_emulator_hook(struct Hook *hook) {
   hook->nop = nop;
   hook->rlc = rlc;
   hook->rrc = rrc;
