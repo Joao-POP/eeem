@@ -13,23 +13,23 @@ void execute(struct State *const state, uint8_t *mem_buf) {
   case NOP:
     break;
   case RLC:
-    state->status &= ~(1 << _C) | state->reg[A] >> 7 & 1;
-    state->reg[A] = state->reg[A] >> 7 & 1 | state->reg[A] << 1;
+    state->status &= ~(1 << _C) | (state->reg[A] >> 7 & 1);
+    state->reg[A] = (state->reg[A] >> 7 & 1) | state->reg[A] << 1;
 
     break;
   case RRC:
-    state->status &= ~(1 << _C) | state->reg[A] & 1;
+    state->status &= ~(1 << _C) | (state->reg[A] & 1);
     state->reg[A] = (state->reg[A] & 1) << 7 | state->reg[A] >> 1;
 
     break;
   case RAL:
-    state->status &= ~(1 << _C) | state->reg[A] >> 7 & 1;
-    state->reg[A] = state->status >> _C & 1 | state->reg[A] << 1;
+    state->status &= ~(1 << _C) | (state->reg[A] >> 7 & 1);
+    state->reg[A] = (state->status >> _C & 1) | state->reg[A] << 1;
 
     break;
   case RAR:
-    state->status &= ~(1 << _C) | state->reg[A] & 1;
-    state->reg[A] = state->status >> _C & 1 | state->reg[A] >> 1;
+    state->status &= ~(1 << _C) | (state->reg[A] & 1);
+    state->reg[A] = (state->status >> _C & 1) | state->reg[A] >> 1;
 
     break;
   case SHLD:
@@ -94,7 +94,8 @@ void execute(struct State *const state, uint8_t *mem_buf) {
     break;
   case RET:
     state->pc =
-        (uint16_t)mem_buf[state->sp + 1] << 8 | (uint16_t)mem_buf[state->sp];
+        ((uint16_t)mem_buf[state->sp + 1] << 8 | (uint16_t)mem_buf[state->sp]) &
+        0b0011111111111111;
     state->sp += 2;
 
     break;
@@ -150,7 +151,7 @@ void execute(struct State *const state, uint8_t *mem_buf) {
         tmp = rp[unwrap_rp(opcode)];
         state->reg[tmp] = mem_buf[state->pc + 1];
         state->reg[tmp + 1] = mem_buf[state->pc + 2];
-	state->pc += 2;
+        state->pc += 2;
 
         break;
       case STAX:
@@ -174,7 +175,7 @@ void execute(struct State *const state, uint8_t *mem_buf) {
             (state->reg[H] << 8 | state->reg[L]) +
             (state->reg[rp[tmp]] << 8 | state->reg[rp[tmp]]);
 
-	state->pc += 2;
+        state->pc += 2;
         break;
       case LDAX:
         tmp = rp[unwrap_rp(opcode)];
@@ -190,7 +191,7 @@ void execute(struct State *const state, uint8_t *mem_buf) {
           break;
         case MVI:
           state->reg[unwrap_dest(opcode)] = mem_buf[state->pc + 1];
-	  state->pc += 1;
+          state->pc += 1;
 
           break;
         }
