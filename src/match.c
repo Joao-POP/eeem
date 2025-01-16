@@ -80,9 +80,9 @@ void match(struct State *const state, struct Hook *const hook, uint8_t *ram) {
     hook->ei(state);
     break;
   default:
-    switch (opcode >> 6 & 0b11) {
-    case 0b00:
-      switch (opcode & 0b1111) {
+    switch (opcode >> 6 & 2) {
+    case 0:
+      switch (opcode & 15) {
       case LXI:
         hook->lxi(state, unwrap_rp(opcode), ram[state->pc + 1],
                   ram[state->pc + 2]);
@@ -103,7 +103,7 @@ void match(struct State *const state, struct Hook *const hook, uint8_t *ram) {
         hook->ldax(state, ram, unwrap_rp(opcode));
         break;
       default:
-        switch (opcode & 0b111) {
+        switch (opcode & 7) {
         case INR:
           hook->inr(state, unwrap_dest(opcode));
           break;
@@ -118,11 +118,11 @@ void match(struct State *const state, struct Hook *const hook, uint8_t *ram) {
     }
 
     break;
-  case 0b01:
+  case 1:
     hook->mov(state, unwrap_dest(opcode), unwrap_source(opcode));
     break;
-  case 0b10:
-    switch (opcode >> 3 & 0b111) {
+  case 2:
+    switch (opcode >> 3 & 7) {
     case AD:
       hook->add(state, unwrap_source(opcode));
       break;
@@ -150,8 +150,8 @@ void match(struct State *const state, struct Hook *const hook, uint8_t *ram) {
     }
 
     break;
-  case 0b11:
-    switch (opcode & 0b111) {
+  case 3:
+    switch (opcode & 7) {
     case R:
       hook->r(state, ram, unwrap_cond(opcode));
       break;
@@ -173,7 +173,7 @@ void match(struct State *const state, struct Hook *const hook, uint8_t *ram) {
       hook->rst(state, ram, ram[state->pc + 1]);
       break;
     default:
-      switch (opcode >> 3 & 0b111) {
+      switch (opcode >> 3 & 7) {
       case AD:
         hook->adi(state, ram[state->pc + 1]);
         break;

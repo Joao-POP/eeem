@@ -1,6 +1,7 @@
 #ifndef PCH_H
 #define PCH_H
 
+#include <assert.h>
 #include <ctype.h>
 #include <math.h>
 #include <stdbool.h>

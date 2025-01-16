@@ -1,8 +1,11 @@
 #ifndef DISASSEMBLER_H
 #define DISASSEMBLER_H 1
 
-#include "pch.h"
 #include "8080.h"
+#include "eeem.h"
+#include "pch.h"
+
+extern const struct Instruction instruction_table[];
 
 enum {
   HasSource,

@@ -64,14 +64,14 @@ enum ALU_Opcode {
 };
 
 enum Register {
-  B = 0b000,
-  C = 0b001,
-  D = 0b010,
-  E = 0b011,
-  H = 0b100,
-  L = 0b101,
-  M = 0b110,
-  A = 0b111,
+  B = 0,
+  C = 1,
+  D = 2,
+  E = 3,
+  H = 4,
+  L = 5,
+  M = 6,
+  A = 7,
 };
 
 /*

@@ -3,17 +3,29 @@
 
 #include "pch.h"
 
-enum Mode {
-  Disassemble,
-  Assemble,
-  Emulate,
+enum OperandType {
+  None,
+  Data,
+  Address,
+  Port,
 };
 
-struct Config {
-  enum Mode mode;
-  size_t rom_size;
+// Operand
+struct Operand {
+  enum OperandType type;
 };
 
-void run(struct Config cfg, uint8_t *ram);
+// Contains metadata about a given instruction.
+struct Instruction {
+  char mnemonic[5];
+  struct Operand operand_a;
+  struct Operand operand_b;
+};
+
+// Disassembles a given binary.
+struct Instruction *eeem_dis(uint8_t *bin, size_t bin_size);
+
+// Runs a given binary.
+void eeem_emu(uint8_t *bin);
 
 #endif

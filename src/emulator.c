@@ -1,6 +1,6 @@
 #include "emulator.h"
 
-static const int rp_table[4] = {0b00, 0b10, 0b100, 0b110};
+static const int rp_table[4] = {0, 2, 4, 6};
 static bool (*cond_table[])(struct State *state) = {
     is_not_zero,   is_zero,   is_not_carry, is_carry,
     is_not_parity, is_parity, is_not_sign,  is_sign};
@@ -36,10 +36,10 @@ void shld(struct State *state, uint8_t *ram, uint8_t addr_lo, uint8_t addr_hi) {
 }
 
 void daa(struct State *state) {
-  if ((state->reg[A] & 0b1111) > 9 || state->status >> _AC & 1) {
+  if ((state->reg[A] & 15) > 9 || state->status >> _AC & 1) {
     state->reg[A] += 6;
 
-    if ((state->reg[A] >> 4 & 0b1111) > 9 || state->status >> _C & 1) {
+    if ((state->reg[A] >> 4 & 15) > 9 || state->status >> _C & 1) {
       state->reg[A] += 0x60;
     }
   }
@@ -246,7 +246,7 @@ void cmp(struct State *state, uint8_t src) {
   uint8_t tmp = state->reg[A] - state->reg[src];
   state->status &= ~(1 << _Z) | (tmp < 0 ? 1 : 0) << _Z;
   state->pc++;
-};
+}
 
 void r(struct State *state, uint8_t *ram, uint8_t cond) {
   if (cond_table[cond](state)) {
