@@ -165,7 +165,7 @@ def main():
         current_instruction = instruction
         metadata = instruction_map[instruction]
         if (current_instruction - previous_instruction) > 1:
-            print("{{\"nop\\0\"}, {None}, {None}}\n" * (current_instruction - previous_instruction - 1), end='')
+            print("{{\"nop\\0\"}, {None}, {None}},\n" * (current_instruction - previous_instruction - 1), end='')
         print(f"{{{{\"{metadata[0]}\\0\"}}, {{{convert_to_c(metadata[1])}}}, {{{convert_to_c(metadata[2])}}}}},")
         previous_instruction = current_instruction
 
