@@ -2,18 +2,27 @@
 
 int main(int argc, char *argv[]) {
   bool is_disassembly = false;
+  struct FormatOptions fmt = { false };
 
   {
     int opt;
 
-    while ((opt = getopt(argc, argv, "dh")) != -1) {
+    while ((opt = getopt(argc, argv, "duhaD")) != -1) {
       switch (opt) {
       case 'd':
         is_disassembly = true;
         break;
+      case 'u':
+        fmt.is_uppercase = true;
+        break;
       case 'h':
         fputs("Usage: eeem [-d] <ROM> [<other ROMs>]\n", stderr);
         return 0;
+      case 'D':
+        fmt.is_address_decimal = true;
+      case 'a':
+        fmt.is_address_visible = true;
+        break;
       case '?':
         if (isprint(optopt))
           fprintf(stderr, "Unknown option -%c.\n", optopt);
@@ -60,18 +69,7 @@ int main(int argc, char *argv[]) {
     fread(buffer, sizeof(uint8_t), rom_size, rom);
 
     if (is_disassembly) {
-      struct Instruction *instructions = eeem_dis(buffer, rom_size);
-      size_t current_address = 0, i = 0;
-
-      while (current_address < rom_size) {
-        struct Instruction instr = instructions[i];
-        printf("%s %d %d\n", instr.mnemonic, instr.operand_a.type, instr.operand_b.type);
-
-        current_address += !!instr.operand_a.type + !!instr.operand_b.type + 1;
-        i++;
-      }
-
-      free(instructions);
+      eeem_dis(buffer, rom_size, fmt);
     } else {
       eeem_emu(buffer);
     }
