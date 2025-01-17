@@ -22,7 +22,7 @@ struct Instruction *eeem_dis(uint8_t *bin, size_t bin_size) {
          instruction_index = 0, i = 0;
 
   while (i < bin_size) {
-    struct Instruction instruction = {{"foo\n"}, {None}, {None}};/*instruction_table[bin[i]];*/
+    struct Instruction instruction = instruction_table[bin[i]];
 
     if (instruction_index == instruction_count) {
       instruction_count += INSTRUCTION_BUFFER_REALLOC_SIZE;
@@ -36,10 +36,10 @@ struct Instruction *eeem_dis(uint8_t *bin, size_t bin_size) {
       }
     }
 
+    instructions[instruction_index] = instruction;
+
     i += !!instruction.operand_a.type + !!instruction.operand_b.type + 1;
     instruction_index += 1;
-
-    instructions[instruction_index] = instruction;
   }
 
   return instructions;
