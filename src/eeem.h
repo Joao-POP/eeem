@@ -21,6 +21,11 @@ extern const char *OPERAND_TYPE_STRING[];
 
 enum OperandType { FOREACH_OPERAND_TYPE(GENERATE_ENUM) };
 
+enum EEEm_Error {
+  EEEm_Success = 0,
+  EEEm_FailedToAllocRamBlock = 127,
+};
+
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
   size_t ram_size;
