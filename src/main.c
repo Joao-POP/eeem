@@ -7,6 +7,7 @@
  * functionalities is done through flags. Configuration is made
  * passing a JSON file as input.
  */
+
 #include "eeem.h"
 
 int main(int argc, char *argv[]) {
