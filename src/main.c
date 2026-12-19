@@ -33,7 +33,7 @@ int main(int argc, char *argv[]) {
         fmt.is_uppercase = true;
         break;
       case 'h':
-        fputs("Usage: ee [-d] <ROM> [<other ROMs>]\n", stderr);
+        fprintf(stderr, "Usage: %s [-d] <ROM> [<other ROMs>]\n", basename(argv[0]));
         return 0;
       case 'D':
         fmt.is_address_decimal = true;
