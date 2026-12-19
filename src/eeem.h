@@ -71,6 +71,6 @@ void eeem_emu(uint8_t *bin);
 enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State *state);
 
 // Advances the simulation exactly 1 clock pulse.
-void EEEm_step(struct EEEm_State state);
+void EEEm_step(struct EEEm_State *state);
 
 #endif

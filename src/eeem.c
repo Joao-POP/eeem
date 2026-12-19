@@ -112,4 +112,6 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
   return EEEm_Success;
 }
 
-void EEEm_step(struct EEEm_State state) { return; }
+void EEEm_step(struct EEEm_State *state) {
+  state->current_clock_pulse += 1;
+}

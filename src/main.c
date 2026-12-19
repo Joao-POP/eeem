@@ -109,8 +109,8 @@ int main(int argc, char *argv[]) {
   // TODO: Multithread this.
 
   while (true) {
-    EEEm_step(state);
-    printf("Stepped!\n");
+    EEEm_step(&state);
+    printf("Stepped! Pulse #%zu\n", state.current_clock_pulse);
     sleep(1);
   }
 
