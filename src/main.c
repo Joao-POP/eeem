@@ -55,7 +55,7 @@ int main(int argc, char *argv[]) {
   if (optind >= argc) {
     fprintf(stderr, "No image was provided. Pass the ROM you "
                     "wish to run after all flags. Run with the '-h' flag for "
-                    "help.");
+                    "help.\n");
     return 1;
   }
 
