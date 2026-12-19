@@ -94,12 +94,18 @@ struct Instruction *gen_instruction_metadata(uint8_t *bin, size_t bin_size) {
 
 void eeem_emu(uint8_t *bin) { bin[0] = 5; }
 
-struct EEEm_State EEEm_setup(struct EEEm_Config config) {
-  struct EEEm_State state = {0};
+// Allocate RAM and resources at runtime.
+enum EEEm_Error EEEm_setup(struct EEEm_Config config,
+                           struct EEEm_State *state) {
+  {
+    uint8_t *ram_block = malloc(sizeof(uint8_t[config.ram_size]));
 
-  return state;
-}
+    if (ram_block == NULL) {
+      return EEEm_FailedToAllocRamBlock;
+    }
 
-void EEEm_step(struct EEEm_State state) {
-  return;
+    state->ram_block = ram_block;
+  }
+
+  return EEEm_Success;
 }

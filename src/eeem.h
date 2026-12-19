@@ -68,7 +68,7 @@ struct Instruction *gen_instruction_metadata(uint8_t *bin, size_t bin_size);
 void eeem_emu(uint8_t *bin);
 
 // Creates a new VM with the wanted configuration.
-struct EEEm_State EEEm_setup(struct EEEm_Config config);
+enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State *state);
 
 // Advances the simulation exactly 1 clock pulse.
 void EEEm_step(struct EEEm_State state);
