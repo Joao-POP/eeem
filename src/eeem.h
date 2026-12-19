@@ -31,7 +31,7 @@ struct EEEm_Config {
 // variables that change from step to step are stored here.
 struct EEEm_State {
   size_t current_clock_pulse;
-  uint8_t* ram_buffer;
+  uint8_t* ram_block;
 };
 
 // Operand
