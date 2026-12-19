@@ -107,6 +107,8 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
     state->ram_block = ram_block;
   }
 
+  state->current_clock_pulse = 0;
+
   return EEEm_Success;
 }
 
