@@ -13,7 +13,7 @@ const size_t INSTRUCTION_BUFFER_REALLOC_SIZE = 512;
 const char *OPERAND_TYPE_STRING[] = {FOREACH_OPERAND_TYPE(GENERATE_STRING)};
 
 // Prints the binary's contents to stdout.
-void eeem_dis(uint8_t *bin, size_t bin_size, struct FormatOptions fmt) {
+void eeem_dis(uint8_t *bin, size_t bin_size, struct EE_FmtConfig fmt) {
   int mnemonic_width = 4,
       // op1_field_width = 7,
       // op2_field_width = 7,

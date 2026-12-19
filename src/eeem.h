@@ -34,14 +34,14 @@ struct Instruction {
 };
 
 // Formatting specifiers for the disassembler.
-struct FormatOptions {
+struct EE_FmtConfig {
   bool is_address_visible;
   bool is_uppercase;
   bool is_address_decimal;
 };
 
 // Prints the binary.
-void eeem_dis(uint8_t *bin, size_t bin_size, struct FormatOptions fmt);
+void eeem_dis(uint8_t *bin, size_t bin_size, struct EE_FmtConfig fmt);
 
 // Disassembles a given binary.
 struct Instruction *gen_instruction_metadata(uint8_t *bin, size_t bin_size);
