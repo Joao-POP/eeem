@@ -110,7 +110,6 @@ int main(int argc, char *argv[]) {
 
   while (true) {
     EEEm_step(&state);
-    printf("Stepped! Pulse #%zu\n", state.current_clock_pulse);
     sleep(1);
   }
 
