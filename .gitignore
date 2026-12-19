@@ -3,3 +3,6 @@ build/*
 *~
 *.gch
 .cache
+
+# Clangd
+compile_commands.json
