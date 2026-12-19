@@ -13,7 +13,7 @@ const size_t INSTRUCTION_BUFFER_REALLOC_SIZE = 512;
 const char *OPERAND_TYPE_STRING[] = {FOREACH_OPERAND_TYPE(GENERATE_STRING)};
 
 // Prints the binary's contents to stdout.
-void eeem_dis(uint8_t *bin, size_t bin_size, struct EE_FmtConfig fmt) {
+void eeem_dis(uint8_t *bin, size_t bin_size, struct EEEm_FmtConfig fmt) {
   int mnemonic_width = 4,
       // op1_field_width = 7,
       // op2_field_width = 7,
@@ -94,12 +94,12 @@ struct Instruction *gen_instruction_metadata(uint8_t *bin, size_t bin_size) {
 
 void eeem_emu(uint8_t *bin) { bin[0] = 5; }
 
-struct EE_State EE_setup(struct EE_Config config) {
-  struct EE_State state = {0};
+struct EEEm_State EEEm_setup(struct EEEm_Config config) {
+  struct EEEm_State state = {0};
 
   return state;
 }
 
-void EE_step(struct EE_State state) {
+void EEEm_step(struct EEEm_State state) {
   return;
 }

@@ -4,7 +4,7 @@ An adjustable emulator and environment for running 8080 binaries.
 
 ## Scope
 
-EE aims to be fully replicate the behavior (including bugs) of
+EEEm aims to be fully replicate the behavior (including bugs) of
 the original 8080 as close as possible, and to be a kind of generic
 virtual machine that focuses only on the chip itself and can be further
 specialized to emulate any system based on the 8080.
@@ -19,14 +19,14 @@ emulator.
 
 ## How to use
 
-The CLI program to this project is **ee**, capable of:
+The CLI program to this project is `eeem`, capable of:
 - Disassembling binary images (-d flag)
 - Displaying live memory dumps
 - Simulation pausing with CTRL-C, watching values and instructions,
 and stepping the simulation
 - Adjusting clock speed
 among other things.
-EE is planned to include a graphical interface display.
+`eeem` is planned to include a graphical interface display.
 
 ## License
 

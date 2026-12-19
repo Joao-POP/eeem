@@ -11,14 +11,14 @@
 
 int main(int argc, char *argv[]) {
   // Default simulation configuration.
-  struct EE_Config config = {
+  struct EEEm_Config config = {
       .ram_size = 4096,
       .clock_frequency = 2000000,
   };
 
   // Flags.
   bool is_disassembly = false;
-  struct EE_FmtConfig fmt = {false};
+  struct EEEm_FmtConfig fmt = {false};
 
   {
     int opt;
@@ -82,10 +82,10 @@ int main(int argc, char *argv[]) {
   // TODO: Launch simulation prompt.
   // TODO: Multithread this.
 
-  struct EE_State state = EE_setup(config);
+  struct EEEm_State state = EEEm_setup(config);
 
   while (true) {
-    EE_step(state);
+    EEEm_step(state);
     printf("Stepped!\n");
     sleep(1);
   }
