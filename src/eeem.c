@@ -82,15 +82,7 @@ struct Instruction *gen_instruction_metadata(uint8_t *bin, size_t bin_size) {
     struct Instruction instruction = instruction_table[bin[i]];
 
     if (instruction_index == instruction_count) {
-      instruction_count += INSTRUCTION_BUFFER_REALLOC_SIZE;
-      instructions = reallocarray(
-          instructions, instruction_count,
-          sizeof(struct Instruction));
-
-      if (!instructions) {
-        perror("realloc");
-        return NULL;
-      }
+      abort();
     }
 
     instructions[instruction_index] = instruction;
