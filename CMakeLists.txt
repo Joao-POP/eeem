@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
 project(EEEm LANGUAGES C)
-add_executable(eeem src/main.c src/eeem.c src/disassembler.c src/emulator.c src/match.c)
-target_link_libraries(eeem m)
-target_precompile_headers(eeem PUBLIC src/pch.h)
+add_executable(ee src/main.c src/eeem.c src/disassembler.c src/emulator.c src/match.c)
+target_link_libraries(ee m)
+target_precompile_headers(ee PUBLIC src/pch.h)
