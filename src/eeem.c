@@ -109,3 +109,5 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
 
   return EEEm_Success;
 }
+
+void EEEm_step(struct EEEm_State state) { return; }
