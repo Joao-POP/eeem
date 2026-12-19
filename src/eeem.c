@@ -93,3 +93,13 @@ struct Instruction *gen_instruction_metadata(uint8_t *bin, size_t bin_size) {
 }
 
 void eeem_emu(uint8_t *bin) { bin[0] = 5; }
+
+struct EE_State EE_setup(struct EE_Config config) {
+  struct EE_State state = {0};
+
+  return state;
+}
+
+void EE_step(struct EE_State state) {
+  return;
+}
