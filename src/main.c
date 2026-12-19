@@ -10,8 +10,15 @@
 #include "eeem.h"
 
 int main(int argc, char *argv[]) {
+  // Default simulation configuration.
+  struct EE_Config config = {
+      .ram_size = 4096,
+      .clock_frequency = 2000000,
+  };
+
+  // Flags.
   bool is_disassembly = false;
-  struct FormatOptions fmt = { false };
+  struct EE_FmtConfig fmt = {false};
 
   {
     int opt;
@@ -25,7 +32,7 @@ int main(int argc, char *argv[]) {
         fmt.is_uppercase = true;
         break;
       case 'h':
-        fputs("Usage: eeem [-d] <ROM> [<other ROMs>]\n", stderr);
+        fputs("Usage: ee [-d] <ROM> [<other ROMs>]\n", stderr);
         return 0;
       case 'D':
         fmt.is_address_decimal = true;
@@ -44,49 +51,44 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  uint8_t *buffer = NULL;
-  size_t buffer_size = 0;
-
-  for (int i = optind; i < argc; i++) {
-    FILE *rom = fopen(argv[i], "r");
-    size_t rom_size = 0;
-
-    if (!rom) {
-      perror("fopen");
-      continue;
-    }
-
-    fseek(rom, 0L, SEEK_END);
-    rom_size = ftell(rom);
-    rewind(rom);
-
-    if (rom_size == 0) {
-      fprintf(stderr,
-              "ROMs cannot be empty. Consider using an actual binary.\n");
-      return 1;
-    }
-
-    if (rom_size > buffer_size) {
-      buffer = realloc(buffer, rom_size);
-
-      if (!buffer) {
-        perror("realloc");
-        return 1;
-      }
-    }
-
-    fread(buffer, sizeof(uint8_t), rom_size, rom);
-
-    if (is_disassembly) {
-      eeem_dis(buffer, rom_size, fmt);
-    } else {
-      eeem_emu(buffer);
-    }
-
-    fclose(rom);
+  // Setup.
+  if (optind >= argc) {
+    fprintf(stderr, "No image was provided. Pass the ROM you "
+                    "wish to run after all flags. Run with the '-h' flag for "
+                    "help.");
+    return 1;
   }
 
-  free(buffer);
+  FILE *rom = fopen(argv[optind], "r");
+  size_t rom_size = 0;
+
+  if (!rom) {
+    perror("fopen");
+    return 1;
+  }
+
+  fseek(rom, 0L, SEEK_END);
+  rom_size = ftell(rom);
+  rewind(rom);
+
+  if (rom_size == 0) {
+    fprintf(stderr, "Empty file encountered; exiting. Provide a non empty "
+                    "image, please.\n");
+    return 1;
+  }
+
+  fclose(rom);
+
+  // TODO: Launch simulation prompt.
+  // TODO: Multithread this.
+
+  struct EE_State state = EE_setup(config);
+
+  while (true) {
+    EE_step(state);
+    printf("Stepped!\n");
+    sleep(1);
+  }
 
   return 0;
 }
