@@ -13,7 +13,7 @@
 int main(int argc, char *argv[]) {
   // Default simulation configuration.
   struct EEEm_Config config = {
-      .ram_size = 4096,
+      .ram_size = 16384,
       .clock_frequency = 2000000,
   };
 
