@@ -61,7 +61,7 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
-  FILE *rom = fopen(argv[optind], "r");
+  FILE *rom = fopen(argv[optind], "rb");
   size_t rom_size = 0;
 
   if (!rom) {
