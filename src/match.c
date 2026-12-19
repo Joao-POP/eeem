@@ -1,3 +1,9 @@
+/* EEEm  Copyright (C) 2026  João Pedro Alves Pinto
+ * This program comes with ABSOLUTELY NO WARRANTY. This is
+ * free software, and you are welcome to redistribute it
+ * under certain conditions; for details, see LICENSE file.
+ */
+
 #include "match.h"
 
 void match(struct State *const state, struct Hook *const hook, uint8_t *ram) {

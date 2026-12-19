@@ -1,21 +1,25 @@
+/* EEEm  Copyright (C) 2026  João Pedro Alves Pinto
+ * This program comes with ABSOLUTELY NO WARRANTY. This is
+ * free software, and you are welcome to redistribute it
+ * under certain conditions; for details, see LICENSE file.
+ */
+
 #ifndef _EEEM_H_
 #define _EEEM_H_
 
 #include "pch.h"
 
-#define FOREACH_OPERAND_TYPE(OPERAND_TYPE) \
-    OPERAND_TYPE(None)    \
-    OPERAND_TYPE(Data)    \
-    OPERAND_TYPE(Address) \
-    OPERAND_TYPE(Port)
+#define FOREACH_OPERAND_TYPE(OPERAND_TYPE)                                     \
+  OPERAND_TYPE(None)                                                           \
+  OPERAND_TYPE(Data)                                                           \
+  OPERAND_TYPE(Address)                                                        \
+  OPERAND_TYPE(Port)
 #define GENERATE_ENUM(ENUM) ENUM,
 #define GENERATE_STRING(STRING) #STRING,
 
-extern const char* OPERAND_TYPE_STRING[];
+extern const char *OPERAND_TYPE_STRING[];
 
-enum OperandType {
-    FOREACH_OPERAND_TYPE(GENERATE_ENUM)
-};
+enum OperandType { FOREACH_OPERAND_TYPE(GENERATE_ENUM) };
 
 // Operand
 struct Operand {
@@ -31,9 +35,9 @@ struct Instruction {
 
 // Formatting specifiers for the disassembler.
 struct FormatOptions {
-    bool is_address_visible;
-    bool is_uppercase;
-    bool is_address_decimal;
+  bool is_address_visible;
+  bool is_uppercase;
+  bool is_address_decimal;
 };
 
 // Prints the binary.
