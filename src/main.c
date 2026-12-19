@@ -79,12 +79,34 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
+  // TODO: Implement actual bank switching later.
+  if (rom_size > config.ram_size) {
+    fprintf(stderr, "Cannot copy ROM larger than RAM size (%zu > %zu).\n",
+            rom_size, config.ram_size);
+    return 1;
+  }
+
+  struct EEEm_State state = {};
+
+  if (EEEm_setup(config, &state) == EEEm_FailedToAllocRamBlock) {
+    fprintf(stderr, "Could not allocate RAM block. Exiting.\n");
+    return 1;
+  }
+
+  fread(state.ram_block, 1, rom_size, rom);
+
+  if (feof(rom)) {
+    fprintf(stderr, "Unexpected end of ROM file. Exiting.\n");
+    return 1;
+  } else if (ferror(rom)) {
+    perror("Error reading ROM file");
+    return 1;
+  }
+
   fclose(rom);
 
   // TODO: Launch simulation prompt.
   // TODO: Multithread this.
-
-  struct EEEm_State state = EEEm_setup(config);
 
   while (true) {
     EEEm_step(state);
