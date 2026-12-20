@@ -38,4 +38,10 @@ int adds_two() {
   EEEm_step(&state);
 
   assert(state.A == 0x40);
+
+  return 0;
+}
+
+int main() {
+  return adds_two();
 }
