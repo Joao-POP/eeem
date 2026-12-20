@@ -4,12 +4,12 @@
  * under certain conditions; for details, see LICENSE file.
  */
 
-#ifndef _8080_H
-#define _8080_H
+#ifndef EEEM_8080_H
+#define EEEM_8080_H
 
-#include "pch.h"
-
-enum Opcode {
+enum EEEm_8080_Instruction {
+  MVI_A = 0x3c,
+  ADI = 0xc6,
   NOP = 0x00,
   RLC = 0x07,
   RRC = 0x0f,
@@ -35,9 +35,6 @@ enum Opcode {
   DI = 0xf3,
   SPHL = 0xf9,
   EI = 0xfb,
-};
-
-enum _00Opcode {
   LXI = 0x01,
   STAX = 0x02,
   INX = 0x03,
@@ -47,9 +44,6 @@ enum _00Opcode {
   DAD = 0x09,
   LDAX = 0x0a,
   DCX = 0x0b,
-};
-
-enum _11Opcode {
   R = 0x00,
   POP = 0x01,
   J = 0x02,
@@ -57,64 +51,5 @@ enum _11Opcode {
   PUSH = 0x05,
   RST = 0x07,
 };
-
-enum ALU_Opcode {
-  AD = 0x00,
-  AC = 0x01,
-  SU = 0x02,
-  SB = 0x03,
-  AN = 0x04,
-  XR = 0x05,
-  OR = 0x06,
-  CM = 0x07
-};
-
-enum Register {
-  B = 0,
-  C = 1,
-  D = 2,
-  E = 3,
-  H = 4,
-  L = 5,
-  M = 6,
-  A = 7,
-};
-
-/*
-enum RegisterPair {
-  BC = 0b00,
-  DE = 0b01,
-  HL = 0b10,
-  SP = 0b11,
-};
-*/
-
-enum Status {
-  _S,
-  _Z,
-  _P,
-  _C,
-  _AC,
-};
-
-struct State {
-  bool interrupt_enable;
-  uint8_t reg[8], status;
-  uint16_t sp, pc;
-};
-
-void execute(struct State *state, uint8_t *mem_buf);
-uint8_t unwrap_dest(uint8_t const opcode);
-uint8_t unwrap_source(uint8_t const opcode);
-uint8_t unwrap_rp(uint8_t const opcode);
-uint8_t unwrap_cond(uint8_t const opcode);
-bool is_zero(struct State *state);
-bool is_not_zero(struct State *state);
-bool is_carry(struct State *state);
-bool is_not_carry(struct State *state);
-bool is_parity(struct State *state);
-bool is_not_parity(struct State *state);
-bool is_sign(struct State *state);
-bool is_not_sign(struct State *state);
 
 #endif // _8080_H
