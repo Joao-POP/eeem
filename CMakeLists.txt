@@ -5,17 +5,20 @@ option(BUILD_TESTING "Enable testing and build tests" ON)
 
 include(CTest)
 
-# TODO: Link EEEm as a library.
-add_executable(eeem)
-target_sources(eeem
-  PRIVATE
-    src/main.c
+add_library(EEEm
     src/eeem.c
     src/disassembler.c
     src/emulator.c
     src/match.c
 )
-target_link_libraries(eeem m)
+target_link_libraries(EEEm m)
+
+add_executable(eeem)
+target_sources(eeem
+  PRIVATE
+    src/main.c
+)
+target_link_libraries(eeem EEEm)
 target_precompile_headers(eeem PUBLIC src/pch.h)
 
 if(BUILD_TESTING)
