@@ -8,7 +8,7 @@
 #define EEEM_8080_H
 
 enum EEEm_8080_Instruction {
-  MVI_A = 0x3c,
+  MVI_A = 0x3e,
   ADI = 0xc6,
   NOP = 0x00,
   RLC = 0x07,
