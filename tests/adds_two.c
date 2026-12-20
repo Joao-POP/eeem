@@ -6,11 +6,14 @@
 
 #include "../src/eeem.h"
 
+// Program source:
+// mvi A, 40
+// adi 24
 uint8_t const test_rom[] = {
     0x3e,
-    0x28, // mvi A, 40
+    0x28,
     0xc6,
-    0x18, // adi 24
+    0x18,
 };
 
 int adds_two() {
