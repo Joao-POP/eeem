@@ -37,6 +37,7 @@ struct EEEm_Config {
 struct EEEm_State {
   size_t current_clock_pulse;
   uint8_t *ram_block;
+  uint8_t A, B, C, D, E, H, L;
 };
 
 // Operand
