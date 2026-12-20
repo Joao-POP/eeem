@@ -12,6 +12,13 @@ const size_t INSTRUCTION_BUFFER_INITIAL_SIZE = 512;
 const size_t INSTRUCTION_BUFFER_REALLOC_SIZE = 512;
 const char *OPERAND_TYPE_STRING[] = {FOREACH_OPERAND_TYPE(GENERATE_STRING)};
 
+uint32_t const EEEM_PROCESSING_STAGE_MASK = 0x00000011;
+
+enum InstructionTable {
+  MVI_A = 0x3e,
+  ADI = 0xc6,
+};
+
 // Prints the binary's contents to stdout.
 void eeem_dis(uint8_t *bin, size_t bin_size, struct EEEm_FmtConfig fmt) {
   int mnemonic_width = 4,
@@ -114,4 +121,7 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
 
 void EEEm_step(struct EEEm_State *state) {
   state->current_clock_pulse += 1;
+  uint8_t current_byte = state->ram_block[state->PC];
 }
+
+void EEEm_istep(struct EEEm_State *state) {}
