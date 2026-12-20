@@ -11,8 +11,24 @@
 
 enum EEEm_Error {
   EEEm_Success = 0,
+  EEEm_UnknownInstruction,
+  EEEm_InvalidCommand,
+  EEEm_InvalidStage,
   EEEm_FailedToAllocRamBlock = 127,
 };
+
+enum EEEm_Commands {
+  EEEm_LoadImmA,
+  EEEm_AddImmA,
+  EEEm_Nop,
+};
+
+enum EEEm_Stage {
+  EEEm_InstructionDecode,
+  EEEm_LoadingByte1,
+  EEEm_LoadingByte2,
+};
+
 
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
@@ -25,6 +41,8 @@ struct EEEm_Config {
 struct EEEm_State {
   uint8_t A, B, C, D, E, H, L;
   uint16_t PC;
+  enum EEEm_Commands commands;
+  enum EEEm_Stage stage;
   size_t current_clock_pulse;
   uint8_t *ram_block;
 };
@@ -40,7 +58,7 @@ struct EEEm_FmtConfig {
 enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State *state);
 
 // Advances the simulation exactly 1 clock pulse.
-void EEEm_step(struct EEEm_State *state);
+enum EEEm_Error EEEm_step(struct EEEm_State *state);
 
 // Advances one full instruction (may be multiple clock pulses).
 void EEEm_istep(struct EEEm_State *state);
