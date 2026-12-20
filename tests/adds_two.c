@@ -41,7 +41,3 @@ int adds_two() {
 
   return 0;
 }
-
-int main() {
-  return adds_two();
-}

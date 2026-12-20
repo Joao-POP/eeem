@@ -1,11 +1,10 @@
-add_executable(adds_two)
-target_sources(adds_two
-  PRIVATE
+create_test_sourcelist(tests tests.c
     adds_two.c
-    ../src/eeem.c
-    ../src/disassembler.c
-    ../src/emulator.c
-    ../src/match.c
 )
-target_link_libraries(adds_two m)
-add_test(NAME AddsTwo COMMAND adds_two)
+
+add_executable(testeeem ${tests})
+
+foreach(test ${tests})
+    get_filename_component(test_name ${test} NAME_WE)
+    add_test(NAME ${test_name} COMMAND testeeem ${test_name})
+endforeach()
