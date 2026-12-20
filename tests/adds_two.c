@@ -32,14 +32,35 @@ int adds_two() {
     }
   }
 
-  // Load A with 40.
+  // Copy test ROM to RAM.
+  memcpy(state.ram_block, test_rom, 4);
+
+  // Set processor to load byte mode.
   EEEm_step(&state);
 
+  assert(state.PC == 1);
+  assert(state.stage == EEEm_LoadingByte1);
+  assert(state.commands == EEEm_LoadImmA);
+
+  // Should have loaded byte.
+  EEEm_step(&state);
+
+  assert(state.PC == 2);
+  assert(state.stage == EEEm_InstructionDecode);
   assert(state.A == 0x28);
+
+  // Set load byte mode.
+  EEEm_step(&state);
+
+  assert(state.PC == 3);
+  assert(state.stage == EEEm_LoadingByte1);
+  assert(state.commands == EEEm_AddImmA);
 
   // Sum A with 24 then store in A.
   EEEm_step(&state);
 
+  assert(state.PC == 4);
+  assert(state.stage == EEEm_InstructionDecode);
   assert(state.A == 0x40);
 
   return 0;
