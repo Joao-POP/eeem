@@ -18,16 +18,7 @@ target_sources(eeem
 target_link_libraries(eeem m)
 target_precompile_headers(eeem PUBLIC src/pch.h)
 
-# TODO: Separate this file into two, one top level and one test folder.
-enable_testing()
-add_executable(adds_two)
-target_sources(adds_two
-  PRIVATE
-    tests/adds_two.c
-    src/eeem.c
-    src/disassembler.c
-    src/emulator.c
-    src/match.c
-)
-target_link_libraries(adds_two m)
-add_test(NAME AddsTwo COMMAND adds_two)
+if(BUILD_TESTING)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
