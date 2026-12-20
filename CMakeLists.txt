@@ -7,11 +7,7 @@ include(CTest)
 
 add_library(EEEm
     src/eeem.c
-    src/disassembler.c
-    src/emulator.c
-    src/match.c
 )
-target_link_libraries(EEEm m)
 
 add_executable(eeem)
 target_sources(eeem
