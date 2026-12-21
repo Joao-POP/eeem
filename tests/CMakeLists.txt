@@ -1,6 +1,7 @@
 set(test_to_run
     adds_two.c
     nop.c
+    mov.c
 )
 
 create_test_sourcelist(tests tests.c ${test_to_run})
