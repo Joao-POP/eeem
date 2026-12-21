@@ -52,4 +52,4 @@ enum EEEm_8080_Instruction {
   RST = 0x07,
 };
 
-#endif // _8080_H
+#endif // EEEM_8080_H
