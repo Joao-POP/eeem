@@ -85,7 +85,7 @@ struct EEEm_FmtConfig {
 // Creates a new VM with the wanted configuration.
 enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State *state);
 
-// Advances the simulation exactly 1 Ph1 transition, or 1 T state.
+// Advances the simulation exactly 1 Phi1 transition, or 1 T state.
 enum EEEm_Error EEEm_step(struct EEEm_State *state);
 
 // Advances one M cycle (machine cycle), spans 3 to 5 T states.
