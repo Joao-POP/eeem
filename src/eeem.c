@@ -20,41 +20,23 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
     state->ram_block = ram_block;
   }
 
+  state->t_state = EEEm_T1;
+  state->regs = {0};
+  state->pins = {0};
+  state->pins.nWR = 1; // Pin is read high.
   state->current_clock_pulse = 0;
-  state->stage = EEEm_InstructionDecode;
-  state->PC = 0;
 
   return EEEm_Success;
 }
 
 enum EEEm_Error EEEm_step(struct EEEm_State *state) {
-  state->current_clock_pulse += 1;
-  uint8_t current_byte = state->ram_block[state->PC];
-  state->PC += 1;
-
-  switch (state->stage) {
-  case EEEm_InstructionDecode:
-    enum EEEm_Error result = setup_commands(state, current_byte);
-    if (result == EEEm_UnknownInstruction) {
-      fprintf(stderr, "Unknown instruction hit (%x). Maybe executing data?\n", current_byte);
-      return result;
-    }
-
-    break;
-  case EEEm_LoadingByte2:
-    execute_commands(state, current_byte);
-    state->stage = EEEm_LoadingByte1;
-    break;
-  case EEEm_LoadingByte1:
-    execute_commands(state, current_byte);
-    state->stage = EEEm_InstructionDecode;
-    break;
-  default:
-    fprintf(stderr, "Invalid processor stage. Leaving.\n");
-    return EEEm_InvalidStage;
-  }
-
   return EEEm_Success;
 }
 
-void EEEm_istep(struct EEEm_State *state) {}
+enum EEEm_Error EEEm_mstep(struct EEEm_State *state) {
+  return EEEm_Success;
+}
+
+enum EEEm_Error EEEm_istep(struct EEEm_State *state) {
+  return EEEm_Success;
+}
