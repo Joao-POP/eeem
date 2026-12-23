@@ -17,18 +17,14 @@ enum EEEm_Error {
   EEEm_FailedToAllocRamBlock = 127,
 };
 
-enum EEEm_Commands {
-  EEEm_LoadImmA,
-  EEEm_AddImmA,
-  EEEm_Nop,
+enum EEEm_TState {
+  EEEm_Tw,
+  EEEm_T1,
+  EEEm_T2,
+  EEEm_T3,
+  EEEm_T4,
+  EEEm_T5,
 };
-
-enum EEEm_Stage {
-  EEEm_InstructionDecode,
-  EEEm_LoadingByte1,
-  EEEm_LoadingByte2,
-};
-
 
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
@@ -36,13 +32,41 @@ struct EEEm_Config {
   size_t clock_frequency;
 };
 
-// Emulator state. Current clock pulse, memory state, and all
-// variables that change from step to step are stored here.
+// Holds register information.
+struct EEEm_RegisterFile {
+  // General purpose register pairs.
+  uint8_t B, C, D, E, H, L;
+
+  // Non programmer accessible but used for internal operations.
+  uint8_t W, Z;
+
+  // ALU-related registers.
+  uint8_t A, ACT, flag_register, TMP;
+
+  // Program counter and stack pointer.
+  uint16_t PC, SP;
+};
+
+// Pin and I/O related information.
+struct EEEm_PinLevel {
+  // Input signals.
+  bool READY; // Used by memory devices to wait some amount of time.
+  bool HOLD;  // No idea what this does yet.
+  bool INT;   // Async interrupt request.
+  bool RESET; // Self explanatory ffs.
+  uint8_t DataBus;
+
+  // Output signals.
+  bool nWR;   // Write: Lo, Read: Hi.
+  uint16_t AddressBus;
+};
+
+// Processor state. Can go all the way up to 5, depending on the machine cycle.
+// Stepping a state is equivalent to a Phi1 lo-hi transition.
 struct EEEm_State {
-  uint8_t A, B, C, D, E, H, L;
-  uint16_t PC;
-  enum EEEm_Commands commands;
-  enum EEEm_Stage stage;
+  enum EEEm_TState t_state;
+  struct EEEm_RegisterFile regs;
+  struct EEEm_PinLevel pins;
   size_t current_clock_pulse;
   uint8_t *ram_block;
 };
@@ -57,10 +81,13 @@ struct EEEm_FmtConfig {
 // Creates a new VM with the wanted configuration.
 enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State *state);
 
-// Advances the simulation exactly 1 clock pulse.
+// Advances the simulation exactly 1 Ph1 transition, or 1 T state.
 enum EEEm_Error EEEm_step(struct EEEm_State *state);
 
-// Advances one full instruction (may be multiple clock pulses).
-void EEEm_istep(struct EEEm_State *state);
+// Advances one M cycle (machine cycle), spans 3 to 5 T states.
+enum EEEm_Error EEEm_mstep(struct EEEm_State *state);
+
+// Advances one full instruction, spans 1 to 5 M cycles.
+enum EEEm_Error EEEm_istep(struct EEEm_State *state);
 
 #endif
