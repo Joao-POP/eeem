@@ -13,6 +13,7 @@ enum EEEm_Error {
   EEEm_Success = 0,
   EEEm_UnknownInstruction,
   EEEm_UnknownTState,
+  EEEm_UnknownMachineCycle,
   EEEm_FailedToAllocRamBlock = 127,
 };
 
