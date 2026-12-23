@@ -28,6 +28,15 @@ enum EEEm_TState {
 
 enum EEEm_MachineCycleStateOutput {
   EEEm_InstructionFetch = 10100010,
+  EEEm_MemoryRead = 0b10000010,
+  EEEm_MemoryWrite = 0b00000000,
+  EEEm_StackRead = 0b10000110,
+  EEEm_StackWrite = 0b00000100,
+  EEEm_InputRead = 0b01000010,
+  EEEm_OutputWrite = 0b00010000,
+  EEEm_InterruptAcknowledge = 0b00100011,
+  EEEm_HaltAcknowledge = 0b10001010,
+  EEEm_InterruptAcknowledgeWhileHalt = 0b00101011,
 };
 
 // Emulator's configuration. RAM size is defined here.
