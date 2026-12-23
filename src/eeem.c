@@ -21,22 +21,34 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
   }
 
   state->t_state = EEEm_T1;
-  state->regs = {0};
-  state->pins = {0};
-  state->pins.nWR = 1; // Pin is read high.
+
+  {
+    struct EEEm_RegisterFile regs = {0};
+
+    state->regs = regs;
+  }
+
+  {
+    struct EEEm_PinLevel pins = {
+        .READY = false,
+        .HOLD = false,
+        .INT = false,
+        .RESET = false,
+        .data_bus = 0,
+        .nWR = true,
+        .address_bus = 0,
+    };
+
+    state->pins = pins;
+  }
+
   state->current_clock_pulse = 0;
 
   return EEEm_Success;
 }
 
-enum EEEm_Error EEEm_step(struct EEEm_State *state) {
-  return EEEm_Success;
-}
+enum EEEm_Error EEEm_step(struct EEEm_State *state) { return EEEm_Success; }
 
-enum EEEm_Error EEEm_mstep(struct EEEm_State *state) {
-  return EEEm_Success;
-}
+enum EEEm_Error EEEm_mstep(struct EEEm_State *state) { return EEEm_Success; }
 
-enum EEEm_Error EEEm_istep(struct EEEm_State *state) {
-  return EEEm_Success;
-}
+enum EEEm_Error EEEm_istep(struct EEEm_State *state) { return EEEm_Success; }
