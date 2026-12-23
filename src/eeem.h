@@ -27,7 +27,7 @@ enum EEEm_TState {
 };
 
 enum EEEm_MachineCycleStateOutput {
-  EEEm_InstructionFetch = 10100010,
+  EEEm_InstructionFetch = 0b10100010,
   EEEm_MemoryRead = 0b10000010,
   EEEm_MemoryWrite = 0b00000000,
   EEEm_StackRead = 0b10000110,
