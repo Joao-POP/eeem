@@ -26,6 +26,10 @@ enum EEEm_TState {
   EEEm_T5,
 };
 
+enum EEEm_MachineCycleStateOutput {
+  EEEm_InstructionFetch = 10100010,
+};
+
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
   size_t ram_size;
