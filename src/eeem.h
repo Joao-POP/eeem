@@ -82,6 +82,7 @@ struct EEEm_PinLevel {
 
   // Output signals.
   bool nWR; // Write: Lo, Read: Hi.
+  bool WAIT;
   uint16_t address_bus;
 };
 
