@@ -7,42 +7,6 @@
 #include "eeem.h"
 #include "8080.h"
 
-enum EEEm_Error setup_commands(struct EEEm_State *state, uint8_t instruction) {
-  switch (instruction) {
-  case MVI_A:
-    state->stage = EEEm_LoadingByte1;
-    state->commands = EEEm_LoadImmA;
-    break;
-  case ADI:
-    state->stage = EEEm_LoadingByte1;
-    state->commands = EEEm_AddImmA;
-    break;
-  case NOP:
-    state->stage = EEEm_InstructionDecode;
-    state->commands = EEEm_Nop;
-    break;
-  default:
-    return EEEm_UnknownInstruction;
-  }
-
-  return EEEm_Success;
-}
-
-enum EEEm_Error execute_commands(struct EEEm_State *state, uint8_t data) {
-  switch (state->commands) {
-  case EEEm_AddImmA:
-    state->A += data;
-    break;
-  case EEEm_LoadImmA:
-    state->A = data;
-    break;
-  default:
-    return EEEm_InvalidCommand;
-  }
-
-  return EEEm_Success;
-}
-
 // Allocate RAM and resources at runtime.
 enum EEEm_Error EEEm_setup(struct EEEm_Config config,
                            struct EEEm_State *state) {
