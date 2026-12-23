@@ -43,6 +43,7 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
   }
 
   state->current_clock_pulse = 0;
+  state->status_word = EEEm_InstructionFetch;
 
   return EEEm_Success;
 }
