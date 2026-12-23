@@ -30,7 +30,7 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
 
   {
     struct EEEm_PinLevel pins = {
-        .READY = false,
+        .READY = true,
         .HOLD = false,
         .INT = false,
         .RESET = false,
