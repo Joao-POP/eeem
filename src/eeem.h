@@ -54,11 +54,11 @@ struct EEEm_PinLevel {
   bool HOLD;  // No idea what this does yet.
   bool INT;   // Async interrupt request.
   bool RESET; // Self explanatory ffs.
-  uint8_t DataBus;
+  uint8_t data_bus;
 
   // Output signals.
-  bool nWR;   // Write: Lo, Read: Hi.
-  uint16_t AddressBus;
+  bool nWR; // Write: Lo, Read: Hi.
+  uint16_t address_bus;
 };
 
 // Processor state. Can go all the way up to 5, depending on the machine cycle.
