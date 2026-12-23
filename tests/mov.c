@@ -8,13 +8,13 @@
 
 int mov(void) {
   uint8_t const test_program[] = {
-    0b01110111, // mov M,A
-    0b01000110, // mov B,M
-    0b01001000, // mov C,B
+      0b01110111, // mov M,A
+      0b01000110, // mov B,M
+      0b01001000, // mov C,B
   };
 
   struct EEEm_Config config = {
-    .ram_size = 16384,
+      .ram_size = 4,
   };
 
   struct EEEm_State state;
@@ -23,7 +23,7 @@ int mov(void) {
     enum EEEm_Error status = EEEm_setup(config, &state);
 
     if (status != EEEm_Success) {
-      fprintf(stderr, "Failed to setup VM state (%x).\n", status);
+      fprintf(stderr, "Failed to initialize processor (%x).\n", status);
       return 1;
     }
   }
@@ -32,24 +32,24 @@ int mov(void) {
   memcpy(state.ram_block, test_program, 3);
 
   // Setup.
-  state.L = 0xFF;
-  state.H = 0x00;
-  state.A = 0x33;
+  state.regs.L = 0xFF;
+  state.regs.H = 0x00;
+  state.regs.A = 0x33;
 
-  EEEm_step(&state);
+  EEEm_istep(&state);
 
-  assert(state.ram_block[state.H << 8 & state.L] == state.A);
+  assert(state.ram_block[state.regs.H << 8 & state.regs.L] == state.regs.A);
 
-  EEEm_step(&state);
+  EEEm_istep(&state);
 
-  assert(state.B == state.A);
-  assert(state.B == state.ram_block[state.H << 8 & state.L]);
+  assert(state.regs.B == state.regs.A);
+  assert(state.regs.B == state.ram_block[state.regs.H << 8 & state.regs.L]);
 
-  EEEm_step(&state);
+  EEEm_istep(&state);
 
-  assert(state.C == state.B);
-  assert(state.C == state.ram_block[state.H << 8 & state.L]);
-  assert(state.C == state.A);
+  assert(state.regs.C == state.regs.B);
+  assert(state.regs.C == state.ram_block[state.regs.H << 8 & state.regs.L]);
+  assert(state.regs.C == state.regs.A);
 
   return 1;
 }

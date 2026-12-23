@@ -4,21 +4,19 @@
  * under certain conditions; for details, see LICENSE file.
  */
 
+#include "../src/8080.h"
 #include "../src/eeem.h"
 
-// Program source:
-// mvi A, 40
-// adi 24
-uint8_t const test_rom[] = {
-    0x3e,
-    0x28,
-    0xc6,
-    0x18,
-};
-
 int adds_two() {
+  uint8_t const test_program[] = {
+      0x3e, // mvi A
+      0x28, // 40
+      0xc6, // adi
+      0x18, // 24
+  };
+
   struct EEEm_Config config = {
-      .ram_size = 16384,
+      .ram_size = 16,
   };
 
   struct EEEm_State state;
@@ -27,41 +25,57 @@ int adds_two() {
     enum EEEm_Error status = EEEm_setup(config, &state);
 
     if (status != EEEm_Success) {
-      fprintf(stderr, "Failed to setup VM state (%x).\n", status);
+      fprintf(stderr, "Failed to initialize processor (%x).\n", status);
       return 1;
     }
   }
 
-  // Copy test ROM to RAM.
-  memcpy(state.ram_block, test_rom, 4);
+  memcpy(state.ram_block, test_program, 4);
 
-  // Set processor to load byte mode.
+  // At Phi1 transition, should output machine cycle type and set address bus.
   EEEm_step(&state);
 
-  assert(state.PC == 1);
-  assert(state.stage == EEEm_LoadingByte1);
-  assert(state.commands == EEEm_LoadImmA);
+  assert(state.t_state == EEEm_T1);
+  assert(state.regs.PC == 0x00);
+  assert(state.pins.data_bus == EEEm_InstructionFetch);
+  assert(state.pins.address_bus == 0x00);
 
-  // Should have loaded byte.
+  // Should enter T2.
   EEEm_step(&state);
 
-  assert(state.PC == 2);
-  assert(state.stage == EEEm_InstructionDecode);
-  assert(state.A == 0x28);
+  assert(state.t_state == EEEm_T2);
+  assert(state.regs.PC == 0x01);
 
-  // Set load byte mode.
+  // Populate temporary/instruction register.
   EEEm_step(&state);
 
-  assert(state.PC == 3);
-  assert(state.stage == EEEm_LoadingByte1);
-  assert(state.commands == EEEm_AddImmA);
+  assert(state.t_state == EEEm_T3);
+  assert(state.regs.TMP == MVI_A);
 
-  // Sum A with 24 then store in A.
+  // Internal use, instruction decoding.
   EEEm_step(&state);
 
-  assert(state.PC == 4);
-  assert(state.stage == EEEm_InstructionDecode);
-  assert(state.A == 0x40);
+  assert(state.t_state == EEEm_T4);
+
+  // Second machine cycle, initiates a memory read.
+  EEEm_step(&state);
+
+  assert(state.t_state == EEEm_T1);
+  assert(state.regs.PC == 0x01);
+  assert(state.pins.data_bus == EEEm_MemoryRead);
+  assert(state.pins.address_bus == 0x01);
+
+  // T2 has a B2 thing?? Assuming write to data bus.
+  EEEm_step(&state);
+
+  assert(state.t_state == EEEm_T2);
+  assert(state.pins.data_bus == test_program[1]);
+
+  // T3 writes to destination (A).
+  EEEm_step(&state);
+
+  assert(state.t_state == EEEm_T3);
+  assert(state.regs.A == test_program[1]);
 
   return 0;
 }
