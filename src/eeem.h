@@ -39,6 +39,17 @@ enum EEEm_MachineCycleStateOutput {
   EEEm_InterruptAcknowledgeWhileHalt = 0b00101011,
 };
 
+enum EEEm_StatusSymbolBitPosition {
+  EEEm_INTA = 0,
+  EEEm_nWO = 1,
+  EEEm_STACK = 2,
+  EEEm_HLTA = 3,
+  EEEm_OUT = 4,
+  EEEm_M1 = 5,
+  EEEm_INP = 6,
+  EEEm_MEMR = 7,
+};
+
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
   size_t ram_size;
@@ -77,6 +88,7 @@ struct EEEm_PinLevel {
 // Processor state. Can go all the way up to 5, depending on the machine cycle.
 // Stepping a state is equivalent to a Phi1 lo-hi transition.
 struct EEEm_State {
+  uint8_t status_word;
   enum EEEm_TState t_state;
   struct EEEm_RegisterFile regs;
   struct EEEm_PinLevel pins;
