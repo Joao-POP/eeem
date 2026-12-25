@@ -45,6 +45,14 @@ enum EEEm_StatusSymbolBitPosition {
   EEEm_MEMR  = 7,
 };
 
+enum EEEm_TState {
+  EEEm_T1,
+  EEEm_T2,
+  EEEm_T3,
+  EEEm_T4,
+  EEEm_T5,
+};
+
 enum EEEm_TCommand {
   // Some conventions:
   // 1. Stick to verb + object.
@@ -63,11 +71,11 @@ enum EEEm_TCommand {
   EEEm_ShiftHead, // Denotes start of another instruction.
 
   // Informational T state bits.
-  EEEm_T1,
-  EEEm_T2,
-  EEEm_T3,
-  EEEm_T4,
-  EEEm_T5,
+  EEEm_SetTStateT1,
+  EEEm_SetTStateT2,
+  EEEm_SetTStateT3,
+  EEEm_SetTStateT4,
+  EEEm_SetTStateT5,
   //EEEm_Tw  fake state
 
   // Set status.
@@ -125,8 +133,8 @@ struct EEEm_PinLevel {
 struct EEEm_State {
   uint8_t that_one_byte;
   uint8_t status_word;
-  enum EEEm_TCommand t_state;
-  enum EEEm_TCommand command_sequence[COMMAND_SEQUENCE_MAX_LEN];
+  enum EEEm_TState t_state;
+  uint64_t command_sequence[EEEM_TCOMMAND_SEQUENCE_MAX_LEN];
   uint8_t command_index;
   struct EEEm_RegisterFile regs;
   struct EEEm_PinLevel pins;
