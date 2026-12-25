@@ -13,6 +13,7 @@ int adds_two() {
       0x28, // 40
       0xc6, // adi
       0x18, // 24
+      0x00, // nop
   };
 
   struct EEEm_Config config = {
@@ -30,7 +31,7 @@ int adds_two() {
     }
   }
 
-  memcpy(state.ram_block, test_program, 4);
+  memcpy(state.ram_block, test_program, 5);
 
   assert(state.regs.PC == 0x00);
 
