@@ -32,50 +32,106 @@ int adds_two() {
 
   memcpy(state.ram_block, test_program, 4);
 
+  assert(state.regs.PC == 0x00);
+
   // At Phi1 transition, should output machine cycle type and set address bus.
-  EEEm_step(&state);
+  assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T1);
-  assert(state.regs.PC == 0x00);
-  assert(state.pins.data_bus == EEEm_InstructionFetch);
   assert(state.pins.address_bus == 0x00);
+  assert(state.pins.data_bus == EEEm_InstructionFetch);
 
-  // Should enter T2.
-  EEEm_step(&state);
+  // T2 should increment PC;
+  assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T2);
   assert(state.regs.PC == 0x01);
 
-  // Populate temporary/instruction register.
-  EEEm_step(&state);
+  // T3 should read instruction to TMP.
+  assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T3);
   assert(state.regs.TMP == MVI_A);
 
   // Internal use, instruction decoding.
-  EEEm_step(&state);
+  assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T4);
 
-  // Second machine cycle, initiates a memory read.
-  EEEm_step(&state);
+  // M2.
+  assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T1);
-  assert(state.regs.PC == 0x01);
-  assert(state.pins.data_bus == EEEm_MemoryRead);
   assert(state.pins.address_bus == 0x01);
+  assert(state.pins.data_bus == EEEm_MemoryRead);
 
-  // T2 has a B2 thing?? Assuming write to data bus.
-  EEEm_step(&state);
+  assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T2);
+  assert(state.regs.PC == 0x02);
   assert(state.pins.data_bus == test_program[1]);
 
   // T3 writes to destination (A).
-  EEEm_step(&state);
+  assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T3);
   assert(state.regs.A == test_program[1]);
+
+  // Process `adi'.
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T1);
+  assert(state.pins.address_bus = 0x02);
+  assert(state.status_word == EEEm_InstructionFetch);
+
+  // T2.
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T2);
+  assert(state.regs.PC == 0x02);
+
+  // Populate temporary/instruction register.
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T3);
+  assert(state.regs.TMP == ADI);
+
+  // Transfer to temporary accumulator (ACT) and memory read.
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T4);
+  assert(state.regs.ACT == state.regs.A);
+
+  // M2 for adi.
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T1);
+  assert(state.pins.address_bus == 0x02);
+  assert(state.pins.data_bus == EEEm_MemoryRead);
+
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  // Write to data bus and PC increment. Executing T2.
+  assert(state.t_state == EEEm_T2);
+  assert(state.regs.PC == 0x03);
+  assert(state.pins.data_bus == test_program[2]);
+
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T3);
+  assert(state.regs.TMP == test_program[2]);
+
+  // Next two steps are just because of instruction timing.
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T1);
+  assert(state.status_word == EEEm_InstructionFetch);
+
+  // Here be sums.
+  assert(EEEm_step(&state) == EEEm_Success);
+
+  assert(state.t_state == EEEm_T2);
+  assert(state.regs.A == 0x40);
 
   return 0;
 }
