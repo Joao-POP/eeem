@@ -9,7 +9,8 @@
 
 #include "pch.h"
 
-#define COMMAND_SEQUENCE_MAX_LEN 18
+#define EEEM_TCOMMAND_SEQUENCE_MAX_LEN 18
+#define EEEM_TCOMMAND_WORD_SIZE 8
 
 enum EEEm_Error {
   EEEm_Success = 0,
