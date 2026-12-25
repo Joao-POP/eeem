@@ -58,13 +58,22 @@ enum EEEm_TCommand {
   // 1. Stick to verb + object.
   // 2. Reads are immediate and its results used on the same cycle.
   // 3. Stores are used across cycles.
-  EEEm_OutputPC = 1,
+  EEEm_OutputPC = 0,
   EEEm_IncrementPC,
   EEEm_ReadByteToTMP,
   EEEm_WaitForInternals, // Essentially NOP.
   EEEm_StoreByte,
   EEEm_LoadTMPWithByte,
-  EEEm_LoadDestWithByte,
+  EEEm_LoadBWithByte,
+  EEEm_LoadCWithByte,
+  EEEm_LoadDWithByte,
+  EEEm_LoadEWithByte,
+  EEEm_LoadHWithByte,
+  EEEm_LoadLWithByte,
+  EEEm_LoadWWithByte,
+  EEEm_LoadZWithByte,
+  EEEm_LoadAWithByte,
+  EEEm_LoadACTWithByte,
   EEEm_SumACTWithTMPAndWriteToA,
   EEEm_OutputStatus,
   EEEm_StoreAInACT,
