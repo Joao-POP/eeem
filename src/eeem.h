@@ -9,6 +9,8 @@
 
 #include "pch.h"
 
+#define COMMAND_SEQUENCE_MAX_LEN 18
+
 enum EEEm_Error {
   EEEm_Success = 0,
   EEEm_UnknownInstruction,
@@ -17,38 +19,57 @@ enum EEEm_Error {
   EEEm_FailedToAllocRamBlock = 127,
 };
 
-enum EEEm_TState {
-  EEEm_Tw,
+// clang-format off
+enum EEEm_MachineCycleStateOutput {
+  EEEm_InstructionFetch              = 0b10100010,
+  EEEm_MemoryRead                    = 0b10000010,
+  EEEm_MemoryWrite                   = 0b00000000,
+  EEEm_StackRead                     = 0b10000110,
+  EEEm_StackWrite                    = 0b00000100,
+  EEEm_InputRead                     = 0b01000010,
+  EEEm_OutputWrite                   = 0b00010000,
+  EEEm_InterruptAcknowledge          = 0b00100011,
+  EEEm_HaltAcknowledge               = 0b10001010,
+  EEEm_InterruptAcknowledgeWhileHalt = 0b00101011,
+};
+
+enum EEEm_StatusSymbolBitPosition {
+  EEEm_INTA  = 0,
+  EEEm_nWO   = 1,
+  EEEm_STACK = 2,
+  EEEm_HLTA  = 3,
+  EEEm_OUT   = 4,
+  EEEm_M1    = 5,
+  EEEm_INP   = 6,
+  EEEm_MEMR  = 7,
+};
+
+enum EEEm_TCommand {
+  // Some conventions:
+  // 1. Stick to verb + object.
+  // 2. Reads are immediate and its results used on the same cycle.
+  // 3. Stores are used across cycles.
+  EEEm_OutputPC = 1,
+  EEEm_IncrementPC,
+  EEEm_ReadByteToTMP,
+  EEEm_WaitForInternals, // Essentially NOP.
+  EEEm_StoreByte,
+  EEEm_LoadTMPWithByte,
+  EEEm_LoadDestWithByte,
+  EEEm_SumACTWithTMPAndWriteToA,
+  EEEm_OutputStatus,
+  EEEm_StoreAInACT,
+  EEEm_ShiftHead, // Denotes start of another instruction.
+
+  // Informational T state bits.
   EEEm_T1,
   EEEm_T2,
   EEEm_T3,
   EEEm_T4,
   EEEm_T5,
+  //EEEm_Tw  fake state
 };
-
-enum EEEm_MachineCycleStateOutput {
-  EEEm_InstructionFetch = 0b10100010,
-  EEEm_MemoryRead = 0b10000010,
-  EEEm_MemoryWrite = 0b00000000,
-  EEEm_StackRead = 0b10000110,
-  EEEm_StackWrite = 0b00000100,
-  EEEm_InputRead = 0b01000010,
-  EEEm_OutputWrite = 0b00010000,
-  EEEm_InterruptAcknowledge = 0b00100011,
-  EEEm_HaltAcknowledge = 0b10001010,
-  EEEm_InterruptAcknowledgeWhileHalt = 0b00101011,
-};
-
-enum EEEm_StatusSymbolBitPosition {
-  EEEm_INTA = 0,
-  EEEm_nWO = 1,
-  EEEm_STACK = 2,
-  EEEm_HLTA = 3,
-  EEEm_OUT = 4,
-  EEEm_M1 = 5,
-  EEEm_INP = 6,
-  EEEm_MEMR = 7,
-};
+// clang-format on
 
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
@@ -86,11 +107,14 @@ struct EEEm_PinLevel {
   uint16_t address_bus;
 };
 
-// Processor state. Can go all the way up to 5, depending on the machine cycle.
+// Processor state.
 // Stepping a state is equivalent to a Phi1 lo-hi transition.
 struct EEEm_State {
+  uint8_t that_one_byte;
   uint8_t status_word;
-  enum EEEm_TState t_state;
+  enum EEEm_TCommand t_state;
+  enum EEEm_TCommand command_sequence[COMMAND_SEQUENCE_MAX_LEN];
+  uint8_t command_index;
   struct EEEm_RegisterFile regs;
   struct EEEm_PinLevel pins;
   size_t current_clock_pulse;
