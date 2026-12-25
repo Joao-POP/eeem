@@ -89,7 +89,7 @@ int adds_two() {
   assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T2);
-  assert(state.regs.PC == 0x02);
+  assert(state.regs.PC == 0x03);
 
   // Populate temporary/instruction register.
   assert(EEEm_step(&state) == EEEm_Success);
@@ -107,20 +107,20 @@ int adds_two() {
   assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T1);
-  assert(state.pins.address_bus == 0x02);
+  assert(state.pins.address_bus == 0x03);
   assert(state.pins.data_bus == EEEm_MemoryRead);
 
   assert(EEEm_step(&state) == EEEm_Success);
 
   // Write to data bus and PC increment. Executing T2.
   assert(state.t_state == EEEm_T2);
-  assert(state.regs.PC == 0x03);
-  assert(state.pins.data_bus == test_program[2]);
+  assert(state.regs.PC == 0x04);
+  assert(state.pins.data_bus == test_program[3]);
 
   assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T3);
-  assert(state.regs.TMP == test_program[2]);
+  assert(state.regs.TMP == test_program[3]);
 
   // Next two steps are just because of instruction timing.
   assert(EEEm_step(&state) == EEEm_Success);
