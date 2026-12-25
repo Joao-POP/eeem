@@ -68,6 +68,18 @@ enum EEEm_TCommand {
   EEEm_T4,
   EEEm_T5,
   //EEEm_Tw  fake state
+
+  // Set status.
+  EEEm_SetStatusToInstructionFetch,
+  EEEm_SetStatusToMemoryRead,
+  EEEm_SetStatusToMemoryWrite,
+  EEEm_SetStatusToStackRead,
+  EEEm_SetStatusToStackWrite,
+  EEEm_SetStatusToInputRead,
+  EEEm_SetStatusToOutputWrite,
+  EEEm_SetStatusToInterruptAcknowledge,
+  EEEm_SetStatusToHaltAcknowledge,
+  EEEm_SetStatusToInterruptAcknowledgeWhileHalt,
 };
 // clang-format on
 
