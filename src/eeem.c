@@ -7,6 +7,31 @@
 #include "eeem.h"
 #include "8080.h"
 
+enum EEEm_Error populate_command_sequence(uint32_t instruction, uint32_t command_sequence[COMMAND_SEQUENCE_MAX_LEN]) {
+  // clang-format off
+  switch (instruction) {
+  case MVI_A:
+    command_sequence[3] = 1 << EEEm_T4 | 1 << EEEm_WaitForInternals;
+    command_sequence[4] = 1 << EEEm_T1 | 1 << EEEm_OutputPC         | 1 << EEEm_OutputStatus;
+    command_sequence[5] = 1 << EEEm_T2 | 1 << EEEm_IncrementPC      | 1 << EEEm_StoreByte;
+    command_sequence[6] = 1 << EEEm_T3 | 1 << EEEm_LoadDestWithByte | 1 << EEEm_ShiftHead;
+    break;
+  case ADI:
+    command_sequence[3] = 1 << EEEm_T4 | 1 << EEEm_StoreAInACT;
+    command_sequence[4] = 1 << EEEm_T1 | 1 << EEEm_OutputPC        | 1 << EEEm_OutputStatus;
+    command_sequence[5] = 1 << EEEm_T2 | 1 << EEEm_IncrementPC     | 1 << EEEm_StoreByte;
+    command_sequence[6] = 1 << EEEm_T3 | 1 << EEEm_LoadTMPWithByte | 1 << EEEm_ShiftHead;
+    //command_sequence[7] ignored
+    command_sequence[8] = 1 << EEEm_T1 | 1 << EEEm_SumACTWithTMPAndWriteToA;
+    break;
+  default:
+    return EEEm_UnknownInstruction;
+  }
+  // clang-format on
+
+  return EEEm_Success;
+}
+
 // Allocate RAM and resources at runtime.
 enum EEEm_Error EEEm_setup(struct EEEm_Config config,
                            struct EEEm_State *state) {
@@ -19,8 +44,6 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
 
     state->ram_block = ram_block;
   }
-
-  state->t_state = EEEm_T1;
 
   {
     struct EEEm_RegisterFile regs = {0};
@@ -44,10 +67,17 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
 
   state->current_clock_pulse = 0;
   state->status_word = EEEm_InstructionFetch;
+  memset(state->command_sequence, 0, COMMAND_SEQUENCE_MAX_LEN * sizeof (enum EEEm_TCommand));
+  state->command_sequence[0] = 1 << EEEm_T1 | 1 << EEEm_OutputPC | 1 << EEEm_OutputStatus;
+  state->command_sequence[1] = 1 << EEEm_T2 | 1 << EEEm_IncrementPC;
+  state->command_index = 0;
 
   return EEEm_Success;
 }
 
+/* This function acts as a command sequencer and reader, executing state
+ * changes and creating new commands when requested.
+ */
 enum EEEm_Error EEEm_step(struct EEEm_State *state) {
   /* Summary of T state actions:
    * - T1: Sets address bus with memory address and sends status info through
@@ -56,106 +86,87 @@ enum EEEm_Error EEEm_step(struct EEEm_State *state) {
    * - Tw: Optionally wait until READY is high or keeps waiting if HALTed.
    * - T3: Reads from or writes to data bus.
    * - T4 and T5: May be skipped. Needed for specific instructions. */
-  switch (state->t_state) {
-  case EEEm_Tw:
-    if (!state->pins.READY) {
-      break;
-    }
 
-    // TODO: Handle HOLD.
-    state->t_state = EEEm_T3;
-    break;
-  case EEEm_T1:
-    // Technically happens on Phi2 rising edge.
-    state->pins.data_bus = state->status_word;
+  enum EEEm_TCommand cmd = state->command_sequence[state->command_index];
+  state->command_index += 1;
 
-    switch (state->status_word) {
-    case EEEm_InstructionFetch:
-      state->pins.address_bus = state->regs.PC; // Phi2.
-      break;
-    case EEEm_MemoryRead:
-      state->pins.address_bus = state->regs.PC;
-      break;
-    default:
-      return EEEm_UnknownMachineCycle;
-    }
-
+  if (cmd & 1 << EEEm_T1) {
+    state->t_state = EEEm_T1;
+  } else if (cmd & 1 << EEEm_T2) {
     state->t_state = EEEm_T2;
-    break;
-  case EEEm_T2:
-    state->pins.address_bus = state->regs.PC;
-
-    if (!state->pins.READY) {
-      state->pins.WAIT = true;
-      state->t_state = EEEm_Tw;
-      break;
-    }
-
-    switch (state->status_word) {
-    case EEEm_InstructionFetch:
-      state->regs.PC += 1;
-      break;
-    case EEEm_MemoryRead:
-      state->pins.data_bus = state->ram_block[state->pins.address_bus];
-      break;
-    default:
-      return EEEm_UnknownMachineCycle;
-    }
-
-    // TODO: Handle HOLD.
+  } else if (cmd & 1 << EEEm_T3) {
     state->t_state = EEEm_T3;
-    break;
-  case EEEm_T3:
-    state->pins.WAIT = false;
-    state->pins.data_bus = state->ram_block[state->pins.address_bus];
+  } else if (cmd & 1 << EEEm_T4) {
+    state->t_state = EEEm_T4;
+  } else if (cmd & 1 << EEEm_T5) {
+    state->t_state = EEEm_T5;
+  }
 
-    switch (state->status_word) {
-    case EEEm_InstructionFetch:
-      state->regs.TMP = state->pins.data_bus;
-      state->t_state = EEEm_T4;
+  if (cmd & 1 << EEEm_WaitForInternals) {
+    return EEEm_Success;
+  }
 
-      break;
-    case EEEm_MemoryRead:
-      // FUCK THIS SHIT.
-      switch (state->regs.TMP) {
-      case MVI_A:
-        state->regs.A = state->pins.data_bus;
-        state->status_word = EEEm_InstructionFetch;
-        state->t_state = EEEm_T1;
-        break;
+  if (cmd & 1 << EEEm_OutputPC) {
+    state->pins.address_bus = state->regs.PC;
+  }
+
+  if (cmd & 1 << EEEm_IncrementPC) {
+    state->regs.PC += 1;
+  }
+
+  // This is where instructions are interpreted.
+  if (cmd & 1 << EEEm_ReadByteToTMP) {
+    state->regs.TMP = state->ram_block[state->pins.address_bus];
+    uint32_t command_sequence[COMMAND_SEQUENCE_MAX_LEN] = {0};
+
+    {
+      enum EEEm_Error status = populate_command_sequence(state->regs.TMP, command_sequence);
+
+      if (status != EEEm_Success) {
+        return status;
       }
-    default:
-      return EEEm_UnknownMachineCycle;
     }
 
-    break;
-  case EEEm_T4:
-    switch (state->status_word) {
-    case EEEm_InstructionFetch:
-      // Fuck this SHIT.
-      switch (state->regs.TMP) {
-      case MVI_A:
-        state->status_word = EEEm_MemoryRead;
-        state->t_state = EEEm_T1;
-        break;
-      }
+    for (int i = 0; i < COMMAND_SEQUENCE_MAX_LEN; ++i) {
+      state->command_sequence[i] |= command_sequence[i];
+    }
+  }
 
-      break;
-    default:
-      return EEEm_UnknownMachineCycle;
-    }
-    break;
-  case EEEm_T5:
-    switch (state->status_word) {
-    case EEEm_InstructionFetch:
-      state->pins.address_bus = state->regs.PC;
-      break;
-    default:
-      return EEEm_UnknownMachineCycle;
-    }
-    break;
-  default:
-    return EEEm_UnknownTState;
+  if (cmd & 1 << EEEm_StoreByte) {
+    state->that_one_byte = state->ram_block[state->pins.address_bus];
+  }
+
+  if (cmd & 1 << EEEm_LoadTMPWithByte) {
+    state->regs.TMP = state->that_one_byte;
+  }
+
+  if (cmd & 1 << EEEm_LoadDestWithByte) {
+    state->regs.TMP = state->that_one_byte;
+  }
+
+  if (cmd & 1 << EEEm_SumACTWithTMPAndWriteToA) {
+    state->regs.A = state->regs.TMP + state->regs.ACT;
+  }
+
+  if (cmd & 1 << EEEm_OutputStatus) {
+    state->pins.data_bus = state->status_word;
+  }
+
+  if (cmd & 1 << EEEm_StoreAInACT) {
+    state->regs.ACT = state->regs.A;
+  }
+
+  if (cmd & 1 << EEEm_ShiftHead) {
+    enum EEEm_TCommand tmp_command_sequence[COMMAND_SEQUENCE_MAX_LEN] = {0};
+
+    memcpy(tmp_command_sequence,
+           state->command_sequence + state->command_index,
+           COMMAND_SEQUENCE_MAX_LEN - state->command_index);
+    memcpy(state->command_sequence, tmp_command_sequence, COMMAND_SEQUENCE_MAX_LEN);
+
+    state->command_sequence[0] |= EEEm_OutputPC & EEEm_OutputStatus;
+    state->command_sequence[1] |= EEEm_IncrementPC;
+    state->command_index = 0;
   }
 
   return EEEm_Success;
