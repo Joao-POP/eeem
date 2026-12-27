@@ -14,7 +14,7 @@ int mov(void) {
   };
 
   struct EEEm_Config config = {
-      .ram_size = 4,
+      .ram_size = 0xFF,
   };
 
   struct EEEm_State state;
@@ -36,19 +36,19 @@ int mov(void) {
   state.regs.H = 0x00;
   state.regs.A = 0x33;
 
-  EEEm_istep(&state);
+  assert(EEEm_istep(&state) == EEEm_Success);
 
-  assert(state.ram_block[state.regs.H << 8 & state.regs.L] == state.regs.A);
+  assert(state.ram_block[state.regs.H << 8 | state.regs.L] == state.regs.A);
 
-  EEEm_istep(&state);
+  assert(EEEm_istep(&state) == EEEm_Success);
 
   assert(state.regs.B == state.regs.A);
-  assert(state.regs.B == state.ram_block[state.regs.H << 8 & state.regs.L]);
+  assert(state.regs.B == state.ram_block[state.regs.H << 8 | state.regs.L]);
 
-  EEEm_istep(&state);
+  assert(EEEm_istep(&state) == EEEm_Success);
 
   assert(state.regs.C == state.regs.B);
-  assert(state.regs.C == state.ram_block[state.regs.H << 8 & state.regs.L]);
+  assert(state.regs.C == state.ram_block[state.regs.H << 8 | state.regs.L]);
   assert(state.regs.C == state.regs.A);
 
   return 1;
