@@ -17,29 +17,27 @@ enum EEEm_Error populate_command_sequence(
     uint32_t instruction,
     uint64_t command_sequence[EEEM_TCOMMAND_SEQUENCE_MAX_LEN])
 {
-    // clang-format off
-  switch (instruction) {
-  case MVI_A:
-    command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_WaitForInternals;
-    command_sequence[4] = 1 << EEEm_SetTStateT1 | 1 << EEEm_OutputPC         | 1 << EEEm_OutputStatus | 1 << EEEm_SetStatusToMemoryRead;
-    command_sequence[5] = 1 << EEEm_SetTStateT2 | 1 << EEEm_IncrementPC      | 1 << EEEm_StoreByte;
-    command_sequence[6] = 1 << EEEm_SetTStateT3 | 1 << EEEm_LoadAWithByte    | 1 << EEEm_ShiftHead;
-    break;
-  case ADI:
-    command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_StoreAInACT;
-    command_sequence[4] = 1 << EEEm_SetTStateT1 | 1 << EEEm_OutputPC         | 1 << EEEm_OutputStatus | 1 << EEEm_SetStatusToMemoryRead;
-    command_sequence[5] = 1 << EEEm_SetTStateT2 | 1 << EEEm_IncrementPC      | 1 << EEEm_StoreByte;
-    command_sequence[6] = 1 << EEEm_SetTStateT3 | 1 << EEEm_LoadTMPWithByte  | 1 << EEEm_ShiftHead;
-    //command_sequence[7] ignored
-    command_sequence[8] = 1 << EEEm_SetTStateT2 | 1 << EEEm_SumACTWithTMPAndWriteToA;
-    break;
-  case NOP:
-    command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_ShiftHead;
-    break;
-  default:
-    return EEEm_UnknownInstruction;
-  }
-    // clang-format on
+    switch (instruction) {
+    case MVI_A:
+        command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_WaitForInternals;
+        command_sequence[4] = 1 << EEEm_SetTStateT1 | 1 << EEEm_OutputPC | 1 << EEEm_OutputStatus | 1 << EEEm_SetStatusToMemoryRead;
+        command_sequence[5] = 1 << EEEm_SetTStateT2 | 1 << EEEm_IncrementPC | 1 << EEEm_StoreByte;
+        command_sequence[6] = 1 << EEEm_SetTStateT3 | 1 << EEEm_LoadAWithByte | 1 << EEEm_ShiftHead;
+        break;
+    case ADI:
+        command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_StoreAInACT;
+        command_sequence[4] = 1 << EEEm_SetTStateT1 | 1 << EEEm_OutputPC | 1 << EEEm_OutputStatus | 1 << EEEm_SetStatusToMemoryRead;
+        command_sequence[5] = 1 << EEEm_SetTStateT2 | 1 << EEEm_IncrementPC | 1 << EEEm_StoreByte;
+        command_sequence[6] = 1 << EEEm_SetTStateT3 | 1 << EEEm_LoadTMPWithByte | 1 << EEEm_ShiftHead;
+        // command_sequence[7] ignored
+        command_sequence[8] = 1 << EEEm_SetTStateT2 | 1 << EEEm_SumACTWithTMPAndWriteToA;
+        break;
+    case NOP:
+        command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_ShiftHead;
+        break;
+    default:
+        return EEEm_UnknownInstruction;
+    }
 
     return EEEm_Success;
 }
