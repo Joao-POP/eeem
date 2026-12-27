@@ -53,50 +53,50 @@ enum EEEm_TState {
 };
 
 enum EEEm_TCommand {
-  // Some conventions:
-  // 1. Stick to verb + object.
-  // 2. Reads are immediate and its results used on the same cycle.
-  // 3. Stores are used across cycles.
-  EEEm_OutputPC = 0,
-  EEEm_IncrementPC,
-  EEEm_ReadByteToTMP,
-  EEEm_WaitForInternals, // Essentially NOP.
-  EEEm_StoreByte,
-  EEEm_LoadTMPWithByte,
-  EEEm_LoadBWithByte,
-  EEEm_LoadCWithByte,
-  EEEm_LoadDWithByte,
-  EEEm_LoadEWithByte,
-  EEEm_LoadHWithByte,
-  EEEm_LoadLWithByte,
-  EEEm_LoadWWithByte,
-  EEEm_LoadZWithByte,
-  EEEm_LoadAWithByte,
-  EEEm_LoadACTWithByte,
-  EEEm_SumACTWithTMPAndWriteToA,
-  EEEm_OutputStatus,
-  EEEm_StoreAInACT,
-  EEEm_ShiftHead, // Denotes start of another instruction.
+    // Some conventions:
+    // 1. Stick to verb + object.
+    // 2. Reads are immediate and its results used on the same cycle.
+    // 3. Stores are used across cycles.
+    EEEm_OutputPC = 0,
+    EEEm_IncrementPC,
+    EEEm_ReadByteToTMP,
+    EEEm_WaitForInternals, // Essentially NOP.
+    EEEm_StoreByte,
+    EEEm_LoadTMPWithByte,
+    EEEm_LoadBWithByte,
+    EEEm_LoadCWithByte,
+    EEEm_LoadDWithByte,
+    EEEm_LoadEWithByte,
+    EEEm_LoadHWithByte,
+    EEEm_LoadLWithByte,
+    EEEm_LoadWWithByte,
+    EEEm_LoadZWithByte,
+    EEEm_LoadAWithByte,
+    EEEm_LoadACTWithByte,
+    EEEm_SumACTWithTMPAndWriteToA,
+    EEEm_OutputStatus,
+    EEEm_StoreAInACT,
+    EEEm_ShiftHead, // Denotes start of another instruction.
 
-  // Informational T state bits.
-  EEEm_SetTStateT1,
-  EEEm_SetTStateT2,
-  EEEm_SetTStateT3,
-  EEEm_SetTStateT4,
-  EEEm_SetTStateT5,
-  //EEEm_Tw  fake state
+    // Informational T state bits.
+    EEEm_SetTStateT1,
+    EEEm_SetTStateT2,
+    EEEm_SetTStateT3,
+    EEEm_SetTStateT4,
+    EEEm_SetTStateT5,
+    // EEEm_Tw  fake state
 
-  // Set status.
-  EEEm_SetStatusToInstructionFetch,
-  EEEm_SetStatusToMemoryRead,
-  EEEm_SetStatusToMemoryWrite,
-  EEEm_SetStatusToStackRead,
-  EEEm_SetStatusToStackWrite,
-  EEEm_SetStatusToInputRead,
-  EEEm_SetStatusToOutputWrite,
-  EEEm_SetStatusToInterruptAcknowledge,
-  EEEm_SetStatusToHaltAcknowledge,
-  EEEm_SetStatusToInterruptAcknowledgeWhileHalt,
+    // Set status.
+    EEEm_SetStatusToInstructionFetch,
+    EEEm_SetStatusToMemoryRead,
+    EEEm_SetStatusToMemoryWrite,
+    EEEm_SetStatusToStackRead,
+    EEEm_SetStatusToStackWrite,
+    EEEm_SetStatusToInputRead,
+    EEEm_SetStatusToOutputWrite,
+    EEEm_SetStatusToInterruptAcknowledge,
+    EEEm_SetStatusToHaltAcknowledge,
+    EEEm_SetStatusToInterruptAcknowledgeWhileHalt,
 };
 
 // Emulator's configuration. RAM size is defined here.
