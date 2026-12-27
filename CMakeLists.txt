@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.25)
 project(EEEm LANGUAGES C)
 
 option(BUILD_TESTING "Enable testing and build tests" ON)
@@ -20,4 +20,17 @@ target_precompile_headers(eeem PUBLIC src/pch.h)
 if(BUILD_TESTING)
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+# Enable warnings.
+if(
+    (CMAKE_C_COMPILER_ID STREQUAL "MSVC") OR
+    (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+)
+    target_compile_options(eeem PRIVATE /W4)
+elseif(
+    (CMAKE_C_COMPILER_ID STREQUAL "GNU") OR
+    (CMAKE_C_COMPILER_ID MATCHES "Clang")
+)
+    target_compile_options(eeem PRIVATE -Wall -Wextra)
 endif()
