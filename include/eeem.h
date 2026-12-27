@@ -159,4 +159,7 @@ enum EEEm_Error EEEm_mstep(struct EEEm_State* state);
 // Advances one full instruction, spans 1 to 5 M cycles.
 enum EEEm_Error EEEm_istep(struct EEEm_State* state);
 
+// Triggers command execution for the next (temporally) closest command queue.
+enum EEEm_Error EEEm_next_event(struct EEEm_State* state);
+
 #endif

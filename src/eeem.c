@@ -258,3 +258,8 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
 enum EEEm_Error EEEm_mstep(struct EEEm_State* state) { return EEEm_Success; }
 
 enum EEEm_Error EEEm_istep(struct EEEm_State* state) { return EEEm_Success; }
+
+enum EEEm_Error EEEm_next_event(struct EEEm_State* state)
+{
+    return EEEm_Success;
+}
