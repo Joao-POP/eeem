@@ -4,7 +4,7 @@
  * under certain conditions; for details, see LICENSE file.
  */
 
-#include "../src/eeem.h"
+#include "eeem.h"
 
 int mov(void) {
   uint8_t const test_program[] = {

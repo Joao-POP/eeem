@@ -5,6 +5,8 @@ option(BUILD_TESTING "Enable testing and build tests" ON)
 
 include(CTest)
 
+include_directories(./include)
+
 add_library(EEEm
     src/eeem.c
 )
@@ -15,7 +17,7 @@ target_sources(eeem
     src/main.c
 )
 target_link_libraries(eeem EEEm)
-target_precompile_headers(eeem PUBLIC src/pch.h)
+target_precompile_headers(eeem PUBLIC include/pch.h)
 
 if(BUILD_TESTING)
     enable_testing()

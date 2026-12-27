@@ -4,8 +4,8 @@
  * under certain conditions; for details, see LICENSE file.
  */
 
-#include "../src/8080.h"
-#include "../src/eeem.h"
+#include "8080.h"
+#include "eeem.h"
 
 int adds_two() {
   uint8_t const test_program[] = {
