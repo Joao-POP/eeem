@@ -13,11 +13,11 @@
 #define EEEM_TCOMMAND_WORD_SIZE 8
 
 enum EEEm_Error {
-  EEEm_Success = 0,
-  EEEm_UnknownInstruction,
-  EEEm_UnknownTState,
-  EEEm_UnknownMachineCycle,
-  EEEm_FailedToAllocRamBlock = 127,
+    EEEm_Success = 0,
+    EEEm_UnknownInstruction,
+    EEEm_UnknownTState,
+    EEEm_UnknownMachineCycle,
+    EEEm_FailedToAllocRamBlock = 127,
 };
 
 // clang-format off
@@ -103,71 +103,71 @@ enum EEEm_TCommand {
 
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
-  size_t ram_size;
-  size_t clock_frequency;
+    size_t ram_size;
+    size_t clock_frequency;
 };
 
 // Holds register information.
 struct EEEm_RegisterFile {
-  // General purpose register pairs.
-  uint8_t B, C, D, E, H, L;
+    // General purpose register pairs.
+    uint8_t B, C, D, E, H, L;
 
-  // Non programmer accessible but used for internal operations.
-  uint8_t W, Z;
+    // Non programmer accessible but used for internal operations.
+    uint8_t W, Z;
 
-  // ALU-related registers.
-  uint8_t A, ACT, flag_register, TMP;
+    // ALU-related registers.
+    uint8_t A, ACT, flag_register, TMP;
 
-  // Program counter and stack pointer.
-  uint16_t PC, SP;
+    // Program counter and stack pointer.
+    uint16_t PC, SP;
 };
 
 // Pin and I/O related information.
 struct EEEm_PinLevel {
-  // Input signals.
-  bool READY; // Used by memory devices to wait some amount of time.
-  bool HOLD;  // No idea what this does yet.
-  bool INT;   // Async interrupt request.
-  bool RESET; // Self explanatory ffs.
-  uint8_t data_bus;
+    // Input signals.
+    bool READY; // Used by memory devices to wait some amount of time.
+    bool HOLD; // No idea what this does yet.
+    bool INT; // Async interrupt request.
+    bool RESET; // Self explanatory ffs.
+    uint8_t data_bus;
 
-  // Output signals.
-  bool nWR; // Write: Lo, Read: Hi.
-  bool WAIT;
-  uint16_t address_bus;
+    // Output signals.
+    bool nWR; // Write: Lo, Read: Hi.
+    bool WAIT;
+    uint16_t address_bus;
 };
 
 // Processor state.
 // Stepping a state is equivalent to a Phi1 lo-hi transition.
 struct EEEm_State {
-  uint8_t that_one_byte;
-  uint8_t status_word;
-  enum EEEm_TState t_state;
-  uint64_t command_sequence[EEEM_TCOMMAND_SEQUENCE_MAX_LEN];
-  uint8_t command_index;
-  struct EEEm_RegisterFile regs;
-  struct EEEm_PinLevel pins;
-  size_t current_clock_pulse;
-  uint8_t *ram_block;
+    uint8_t that_one_byte;
+    uint8_t status_word;
+    enum EEEm_TState t_state;
+    uint64_t command_sequence[EEEM_TCOMMAND_SEQUENCE_MAX_LEN];
+    uint8_t command_index;
+    struct EEEm_RegisterFile regs;
+    struct EEEm_PinLevel pins;
+    size_t current_clock_pulse;
+    uint8_t* ram_block;
 };
 
 // Formatting specifiers for the disassembler.
 struct EEEm_FmtConfig {
-  bool is_address_visible;
-  bool is_uppercase;
-  bool is_address_decimal;
+    bool is_address_visible;
+    bool is_uppercase;
+    bool is_address_decimal;
 };
 
 // Creates a new VM with the wanted configuration.
-enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State *state);
+enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State* state);
 
 // Advances the simulation exactly 1 Phi1 transition, or 1 T state.
-enum EEEm_Error EEEm_step(struct EEEm_State *state);
+enum EEEm_Error EEEm_step(struct EEEm_State* state);
 
 // Advances one M cycle (machine cycle), spans 3 to 5 T states.
-enum EEEm_Error EEEm_mstep(struct EEEm_State *state);
+enum EEEm_Error EEEm_mstep(struct EEEm_State* state);
 
 // Advances one full instruction, spans 1 to 5 M cycles.
-enum EEEm_Error EEEm_istep(struct EEEm_State *state);
+enum EEEm_Error EEEm_istep(struct EEEm_State* state);
 
 #endif
