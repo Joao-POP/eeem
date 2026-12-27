@@ -96,19 +96,8 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
     return EEEm_Success;
 }
 
-/* This function acts as a command sequencer and reader, executing state
- * changes and creating new commands when requested.
- */
 enum EEEm_Error EEEm_step(struct EEEm_State* state)
 {
-    /* Summary of T state actions:
-     * - T1: Sets address bus with memory address and sends status info through
-     * data bus.
-     * - T2: Sample READY and HOLD.
-     * - Tw: Optionally wait until READY is high or keeps waiting if HALTed.
-     * - T3: Reads from or writes to data bus.
-     * - T4 and T5: May be skipped. Needed for specific instructions. */
-
     enum EEEm_TCommand cmd = state->command_sequence[state->command_index];
     state->command_index += 1;
 
@@ -258,8 +247,3 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
 enum EEEm_Error EEEm_mstep(struct EEEm_State* state) { return EEEm_Success; }
 
 enum EEEm_Error EEEm_istep(struct EEEm_State* state) { return EEEm_Success; }
-
-enum EEEm_Error EEEm_next_event(struct EEEm_State* state)
-{
-    return EEEm_Success;
-}
