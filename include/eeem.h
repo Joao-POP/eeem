@@ -20,7 +20,6 @@ enum EEEm_Error {
     EEEm_FailedToAllocRamBlock = 127,
 };
 
-// clang-format off
 enum EEEm_MachineCycleStateOutput {
   EEEm_InstructionFetch              = 0b10100010,
   EEEm_MemoryRead                    = 0b10000010,
@@ -99,7 +98,6 @@ enum EEEm_TCommand {
   EEEm_SetStatusToHaltAcknowledge,
   EEEm_SetStatusToInterruptAcknowledgeWhileHalt,
 };
-// clang-format on
 
 // Emulator's configuration. RAM size is defined here.
 struct EEEm_Config {
