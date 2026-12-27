@@ -8,17 +8,10 @@
 #define _EEEM_H_
 
 #include "pch.h"
+#include "error.h"
 
 #define EEEM_TCOMMAND_SEQUENCE_MAX_LEN 18
 #define EEEM_TCOMMAND_WORD_SIZE 8
-
-enum EEEm_Error {
-    EEEm_Success = 0,
-    EEEm_UnknownInstruction,
-    EEEm_UnknownTState,
-    EEEm_UnknownMachineCycle,
-    EEEm_FailedToAllocRamBlock = 127,
-};
 
 enum EEEm_MachineCycleStateOutput {
   EEEm_InstructionFetch              = 0b10100010,
@@ -141,8 +134,6 @@ struct EEEm_State {
     uint8_t that_one_byte;
     uint8_t status_word;
     enum EEEm_TState t_state;
-    uint64_t command_sequence[EEEM_TCOMMAND_SEQUENCE_MAX_LEN];
-    uint8_t command_index;
     struct EEEm_RegisterFile regs;
     struct EEEm_PinLevel pins;
     size_t current_clock_pulse;
