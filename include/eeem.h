@@ -138,6 +138,8 @@ struct EEEm_State {
     struct EEEm_PinLevel pins;
     size_t current_clock_pulse;
     uint8_t* ram_block;
+    uint64_t command_sequence[18];
+    size_t command_index;
 };
 
 // Formatting specifiers for the disassembler.
