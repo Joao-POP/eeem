@@ -19,7 +19,7 @@ int main(int argc, char* argv[])
     };
 
     // Flags.
-    bool is_disassembly = false;
+    //bool is_disassembly = false;
     struct EEEm_FmtConfig fmt = { false };
 
     {
@@ -28,7 +28,7 @@ int main(int argc, char* argv[])
         while ((opt = getopt(argc, argv, "duhaD")) != -1) {
             switch (opt) {
             case 'd':
-                is_disassembly = true;
+                //is_disassembly = true;
                 break;
             case 'u':
                 fmt.is_uppercase = true;
