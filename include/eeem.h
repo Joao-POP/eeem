@@ -50,7 +50,7 @@ enum EEEm_TCommand {
     // 1. Stick to verb + object.
     // 2. Reads are immediate and its results used on the same cycle.
     // 3. Stores are used across cycles.
-    EEEm_OutputPC = 0,
+    EEEm_OutputPC = 1,
     EEEm_IncrementPC,
     EEEm_ReadByteToTMP,
     EEEm_WaitForInternals, // Essentially NOP.
