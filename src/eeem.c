@@ -6,6 +6,7 @@
 
 #include "eeem.h"
 #include "8080.h"
+#include "logs.h"
 
 #define DEBUG 1
 #define INJECT_INSTRUCTION_FETCH_COMMAND_SEQUENCE(cmd_seq)                                                                     \
@@ -81,13 +82,7 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
     for (int i = 0; i < EEEM_TCOMMAND_SEQUENCE_MAX_LEN; i += 1) {
         state->command_sequence[i] = 0;
     }
-#if DEBUG
-    fprintf(stderr, "Ini command list: ");
-    for (int i = 0; i < EEEM_TCOMMAND_SEQUENCE_MAX_LEN; i += 1) {
-        fprintf(stderr, "%.16lx ", state->command_sequence[i]);
-    }
-    fprintf(stderr, "\n");
-#endif
+
     INJECT_INSTRUCTION_FETCH_COMMAND_SEQUENCE(state->command_sequence);
     state->command_index = 0;
 
@@ -134,9 +129,7 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
     }
 
     if (cmd & 1 << EEEm_WaitForInternals) {
-#if DEBUG
-        fprintf(stderr, "Wait for internals.\n");
-#endif
+        log_message("Wait for internals.", Info);
         return EEEm_Success;
     }
 
@@ -165,13 +158,8 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
             state->command_sequence[i] |= command_sequence[i];
         }
 
-#if DEBUG
-        fprintf(stderr, "Pop command list: ");
-        for (int i = 0; i < EEEM_TCOMMAND_SEQUENCE_MAX_LEN; i += 1) {
-            fprintf(stderr, "%.16lx ", state->command_sequence[i]);
-        }
-        fprintf(stderr, "\n");
-#endif
+        log_message("Populated command list:", Info);
+        dump_array(state->command_sequence, 18);
     }
 
     if (cmd & 1 << EEEm_StoreByte) {
@@ -214,13 +202,9 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
     }
 
     if (cmd & 1 << EEEm_ShiftHead) {
-#if DEBUG
-        fprintf(stderr, "Shifting head.\nOld command list: ");
-        for (int i = 0; i < EEEM_TCOMMAND_SEQUENCE_MAX_LEN; i += 1) {
-            fprintf(stderr, "%.16lx ", state->command_sequence[i]);
-        }
-        fprintf(stderr, "\n");
-#endif
+        log_message("Shifting head. Printing old command list:", Info);
+        dump_array(state->command_sequence, 18);
+
         // Copy all command words to the start of the list.
         int j = 0;
         for (int i = state->command_index;
@@ -230,13 +214,9 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
         }
         INJECT_INSTRUCTION_FETCH_COMMAND_SEQUENCE(state->command_sequence);
         state->command_index = 0;
-#if DEBUG
-        fprintf(stderr, "New command list: ");
-        for (int i = 0; i < EEEM_TCOMMAND_SEQUENCE_MAX_LEN; i += 1) {
-            fprintf(stderr, "%.16lx ", state->command_sequence[i]);
-        }
-        fprintf(stderr, "\n");
-#endif
+
+        log_message("New command list:", Info);
+        dump_array(state->command_sequence, 18);
     }
 
     return EEEm_Success;
