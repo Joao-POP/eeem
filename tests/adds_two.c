@@ -82,7 +82,7 @@ int adds_two() {
   assert(EEEm_step(&state) == EEEm_Success);
 
   assert(state.t_state == EEEm_T1);
-  assert(state.pins.address_bus = 0x02);
+  assert(state.pins.address_bus == 0x02);
   assert(state.status_word == EEEm_InstructionFetch);
 
   // T2.
