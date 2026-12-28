@@ -7,12 +7,13 @@
 #include "eeem.h"
 #include "8080.h"
 #include "logs.h"
+#include "t_commands.h"
 
 #define DEBUG 1
 #define INJECT_INSTRUCTION_FETCH_COMMAND_SEQUENCE(cmd_seq)                                                                     \
-    cmd_seq[0] |= 1 << EEEm_SetTStateT1 | 1 << EEEm_OutputPC | 1 << EEEm_OutputStatus | 1 << EEEm_SetStatusToInstructionFetch; \
-    cmd_seq[1] |= 1 << EEEm_SetTStateT2 | 1 << EEEm_IncrementPC;                                                               \
-    cmd_seq[2] |= 1 << EEEm_SetTStateT3 | 1 << EEEm_ReadByteToTMP;
+    cmd_seq[0] |= 1 << SetTStateT1 | 1 << OutputPC | 1 << OutputStatus | 1 << SetStatusToInstructionFetch; \
+    cmd_seq[1] |= 1 << SetTStateT2 | 1 << IncrementPC;                                                               \
+    cmd_seq[2] |= 1 << SetTStateT3 | 1 << ReadByteToTMP;
 
 enum EEEm_Error populate_command_sequence(
     uint32_t instruction,
@@ -20,21 +21,21 @@ enum EEEm_Error populate_command_sequence(
 {
     switch (instruction) {
     case MVI_A:
-        command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_WaitForInternals;
-        command_sequence[4] = 1 << EEEm_SetTStateT1 | 1 << EEEm_OutputPC | 1 << EEEm_OutputStatus | 1 << EEEm_SetStatusToMemoryRead;
-        command_sequence[5] = 1 << EEEm_SetTStateT2 | 1 << EEEm_IncrementPC | 1 << EEEm_StoreByte;
-        command_sequence[6] = 1 << EEEm_SetTStateT3 | 1 << EEEm_LoadAWithByte | 1 << EEEm_ShiftHead;
+        command_sequence[3] = 1 << SetTStateT4 | 1 << WaitForInternals;
+        command_sequence[4] = 1 << SetTStateT1 | 1 << OutputPC | 1 << OutputStatus | 1 << SetStatusToMemoryRead;
+        command_sequence[5] = 1 << SetTStateT2 | 1 << IncrementPC | 1 << StoreByte;
+        command_sequence[6] = 1 << SetTStateT3 | 1 << LoadAWithByte | 1 << ShiftHead;
         break;
     case ADI:
-        command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_StoreAInACT;
-        command_sequence[4] = 1 << EEEm_SetTStateT1 | 1 << EEEm_OutputPC | 1 << EEEm_OutputStatus | 1 << EEEm_SetStatusToMemoryRead;
-        command_sequence[5] = 1 << EEEm_SetTStateT2 | 1 << EEEm_IncrementPC | 1 << EEEm_StoreByte;
-        command_sequence[6] = 1 << EEEm_SetTStateT3 | 1 << EEEm_LoadTMPWithByte | 1 << EEEm_ShiftHead;
+        command_sequence[3] = 1 << SetTStateT4 | 1 << StoreAInACT;
+        command_sequence[4] = 1 << SetTStateT1 | 1 << OutputPC | 1 << OutputStatus | 1 << SetStatusToMemoryRead;
+        command_sequence[5] = 1 << SetTStateT2 | 1 << IncrementPC | 1 << StoreByte;
+        command_sequence[6] = 1 << SetTStateT3 | 1 << LoadTMPWithByte | 1 << ShiftHead;
         // command_sequence[7] ignored
-        command_sequence[8] = 1 << EEEm_SetTStateT2 | 1 << EEEm_SumACTWithTMPAndWriteToA;
+        command_sequence[8] = 1 << SetTStateT2 | 1 << SumACTWithTMPAndWriteToA;
         break;
     case NOP:
-        command_sequence[3] = 1 << EEEm_SetTStateT4 | 1 << EEEm_ShiftHead;
+        command_sequence[3] = 1 << SetTStateT4 | 1 << ShiftHead;
         break;
     default:
         return EEEm_UnknownInstruction;
@@ -91,58 +92,58 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
 
 enum EEEm_Error EEEm_step(struct EEEm_State* state)
 {
-    enum EEEm_TCommand cmd = state->command_sequence[state->command_index];
+    enum TCommand cmd = state->command_sequence[state->command_index];
     state->command_index += 1;
 
-    if (cmd & 1 << EEEm_SetTStateT1) {
+    if (cmd & 1 << SetTStateT1) {
         state->t_state = EEEm_T1;
-    } else if (cmd & 1 << EEEm_SetTStateT2) {
+    } else if (cmd & 1 << SetTStateT2) {
         state->t_state = EEEm_T2;
-    } else if (cmd & 1 << EEEm_SetTStateT3) {
+    } else if (cmd & 1 << SetTStateT3) {
         state->t_state = EEEm_T3;
-    } else if (cmd & 1 << EEEm_SetTStateT4) {
+    } else if (cmd & 1 << SetTStateT4) {
         state->t_state = EEEm_T4;
-    } else if (cmd & 1 << EEEm_SetTStateT5) {
+    } else if (cmd & 1 << SetTStateT5) {
         state->t_state = EEEm_T5;
     }
 
-    if (cmd & 1 << EEEm_SetStatusToInstructionFetch) {
+    if (cmd & 1 << SetStatusToInstructionFetch) {
         state->status_word = EEEm_InstructionFetch;
-    } else if (cmd & 1 << EEEm_SetStatusToMemoryRead) {
+    } else if (cmd & 1 << SetStatusToMemoryRead) {
         state->status_word = EEEm_MemoryRead;
-    } else if (cmd & 1 << EEEm_SetStatusToMemoryWrite) {
+    } else if (cmd & 1 << SetStatusToMemoryWrite) {
         state->status_word = EEEm_MemoryWrite;
-    } else if (cmd & 1 << EEEm_SetStatusToStackRead) {
+    } else if (cmd & 1 << SetStatusToStackRead) {
         state->status_word = EEEm_StackRead;
-    } else if (cmd & 1 << EEEm_SetStatusToStackWrite) {
+    } else if (cmd & 1 << SetStatusToStackWrite) {
         state->status_word = EEEm_StackWrite;
-    } else if (cmd & 1 << EEEm_SetStatusToInputRead) {
+    } else if (cmd & 1 << SetStatusToInputRead) {
         state->status_word = EEEm_InputRead;
-    } else if (cmd & (uint64_t)1 << EEEm_SetStatusToOutputWrite) {
+    } else if (cmd & (uint64_t)1 << SetStatusToOutputWrite) {
         state->status_word = EEEm_OutputWrite;
-    } else if (cmd & (uint64_t)1 << EEEm_SetStatusToInterruptAcknowledge) {
+    } else if (cmd & (uint64_t)1 << SetStatusToInterruptAcknowledge) {
         state->status_word = EEEm_InterruptAcknowledge;
-    } else if (cmd & (uint64_t)1 << EEEm_SetStatusToHaltAcknowledge) {
+    } else if (cmd & (uint64_t)1 << SetStatusToHaltAcknowledge) {
         state->status_word = EEEm_HaltAcknowledge;
-    } else if (cmd & (uint64_t)1 << EEEm_SetStatusToInterruptAcknowledgeWhileHalt) {
+    } else if (cmd & (uint64_t)1 << SetStatusToInterruptAcknowledgeWhileHalt) {
         state->status_word = EEEm_InterruptAcknowledgeWhileHalt;
     }
 
-    if (cmd & 1 << EEEm_WaitForInternals) {
+    if (cmd & 1 << WaitForInternals) {
         log_message("Wait for internals.", Info);
         return EEEm_Success;
     }
 
-    if (cmd & 1 << EEEm_OutputPC) {
+    if (cmd & 1 << OutputPC) {
         state->pins.address_bus = state->regs.PC;
     }
 
-    if (cmd & 1 << EEEm_IncrementPC) {
+    if (cmd & 1 << IncrementPC) {
         state->regs.PC += 1;
     }
 
     // This is where instructions are interpreted.
-    if (cmd & 1 << EEEm_ReadByteToTMP) {
+    if (cmd & 1 << ReadByteToTMP) {
         state->regs.TMP = state->ram_block[state->pins.address_bus];
         uint64_t command_sequence[EEEM_TCOMMAND_SEQUENCE_MAX_LEN] = { 0 };
 
@@ -162,46 +163,46 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
         dump_array(state->command_sequence, 18);
     }
 
-    if (cmd & 1 << EEEm_StoreByte) {
+    if (cmd & 1 << StoreByte) {
         state->pins.data_bus = state->ram_block[state->pins.address_bus];
         state->that_one_byte = state->pins.data_bus;
     }
 
-    if (cmd & 1 << EEEm_LoadTMPWithByte) {
+    if (cmd & 1 << LoadTMPWithByte) {
         state->regs.TMP = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadBWithByte) {
+    } else if (cmd & 1 << LoadBWithByte) {
         state->regs.B = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadCWithByte) {
+    } else if (cmd & 1 << LoadCWithByte) {
         state->regs.C = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadDWithByte) {
+    } else if (cmd & 1 << LoadDWithByte) {
         state->regs.D = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadEWithByte) {
+    } else if (cmd & 1 << LoadEWithByte) {
         state->regs.E = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadHWithByte) {
+    } else if (cmd & 1 << LoadHWithByte) {
         state->regs.H = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadLWithByte) {
+    } else if (cmd & 1 << LoadLWithByte) {
         state->regs.L = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadWWithByte) {
+    } else if (cmd & 1 << LoadWWithByte) {
         state->regs.W = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadZWithByte) {
+    } else if (cmd & 1 << LoadZWithByte) {
         state->regs.Z = state->that_one_byte;
-    } else if (cmd & 1 << EEEm_LoadAWithByte) {
+    } else if (cmd & 1 << LoadAWithByte) {
         state->regs.A = state->that_one_byte;
     }
 
-    if (cmd & 1 << EEEm_SumACTWithTMPAndWriteToA) {
+    if (cmd & 1 << SumACTWithTMPAndWriteToA) {
         state->regs.A = state->regs.TMP + state->regs.ACT;
     }
 
-    if (cmd & 1 << EEEm_OutputStatus) {
+    if (cmd & 1 << OutputStatus) {
         state->pins.data_bus = state->status_word;
     }
 
-    if (cmd & 1 << EEEm_StoreAInACT) {
+    if (cmd & 1 << StoreAInACT) {
         state->regs.ACT = state->regs.A;
     }
 
-    if (cmd & 1 << EEEm_ShiftHead) {
+    if (cmd & 1 << ShiftHead) {
         log_message("Shifting head. Printing old command list:", Info);
         dump_array(state->command_sequence, 18);
 
