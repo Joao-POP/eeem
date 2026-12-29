@@ -2,122 +2,57 @@
 // This program comes with ABSOLUTELY NO WARRANTY. This is
 // free software, and you are welcome to redistribute it
 // under certain conditions; for details, see LICENSE file.
+//
+// ----------------------------------------------------------------------------
+// File: eeem.h
+// ----------------------------------------------------------------------------
+//
+// This header defines the API used to create emulator states, as well as the
+// VM contents itself.
 
 #ifndef _EEEM_H_
 #define _EEEM_H_
 
-#include "pch.h"
-#include "error.h"
+#include "types.h"
 
-#define EEEM_TCOMMAND_SEQUENCE_MAX_LEN 18
-#define EEEM_TCOMMAND_WORD_SIZE 8
-
-enum EEEm_MachineCycleStateOutput {
-  EEEm_InstructionFetch              = 0b10100010,
-  EEEm_MemoryRead                    = 0b10000010,
-  EEEm_MemoryWrite                   = 0b00000000,
-  EEEm_StackRead                     = 0b10000110,
-  EEEm_StackWrite                    = 0b00000100,
-  EEEm_InputRead                     = 0b01000010,
-  EEEm_OutputWrite                   = 0b00010000,
-  EEEm_InterruptAcknowledge          = 0b00100011,
-  EEEm_HaltAcknowledge               = 0b10001010,
-  EEEm_InterruptAcknowledgeWhileHalt = 0b00101011,
-};
-
-enum EEEm_StatusSymbolBitPosition {
-  EEEm_INTA  = 0,
-  EEEm_nWO   = 1,
-  EEEm_STACK = 2,
-  EEEm_HLTA  = 3,
-  EEEm_OUT   = 4,
-  EEEm_M1    = 5,
-  EEEm_INP   = 6,
-  EEEm_MEMR  = 7,
-};
-
-enum EEEm_TState {
-  EEEm_T1,
-  EEEm_T2,
-  EEEm_T3,
-  EEEm_T4,
-  EEEm_T5,
-};
-
-// Emulator's configuration. RAM size is defined here.
+// EEEm_Config
+//
+// Defines startup values for `EEEm_State`. These can be set by hand but should
+// be built using a configuration function for the target system.
 struct EEEm_Config {
-    size_t ram_size;
-    size_t clock_frequency;
+    size_t memory_size;
 };
 
-// Holds register information.
-struct EEEm_RegisterFile {
-    // General purpose register pairs.
-    uint8_t B, C, D, E, H, L;
-
-    // Non programmer accessible but used for internal operations.
-    uint8_t W, Z;
-
-    // ALU-related registers.
-    uint8_t A, ACT, flag_register, TMP;
-
-    // Program counter and stack pointer.
-    uint16_t PC, SP;
-};
-
-// Pin and I/O related information.
-struct EEEm_PinLevel {
-    // Input signals.
-    bool READY; // Used by memory devices to wait some amount of time.
-    bool HOLD; // No idea what this does yet.
-    bool INT; // Async interrupt request.
-    bool RESET; // Self explanatory ffs.
-    uint8_t data_bus;
-
-    // Output signals.
-    bool nWR; // Write: Lo, Read: Hi.
-    bool WAIT;
-    uint16_t address_bus;
-};
-
-struct CommandSequence {
-    uint8_t** stacks;
-    size_t index, count, stack_length;
-};
-
-// Processor state.
-// Stepping a state is equivalent to a Phi1 lo-hi transition.
+// EEEm_State
+//
+// A VM with registers and memory. This struct should be used to define the
+// state of the CPU itself. A custom stepper function will then use this state
+// to emulate the behavior of a specific system.
 struct EEEm_State {
-    uint8_t that_one_byte;
-    uint8_t status_word;
-    enum EEEm_TState t_state;
-    struct EEEm_RegisterFile regs;
-    struct EEEm_PinLevel pins;
-    size_t current_clock_pulse;
-    uint8_t* ram_block;
-    struct CommandSequence cs;
+    // Data store to be used in any way desirable by the stepper function. It
+    // may or may not contain actual hardware representations of registers.
+    struct EEEm_ArrayU8 registers;
+
+    // Machine specific memory state. This should be treated like RAM on a real
+    // system.
+    struct EEEm_ArrayU8 system_memory;
+
+    // Space reserved for storing and executing VM operations. The stepper
+    // function may use this space for scheduling operations do be done in the
+    // next clock cycles.
+    struct EEEm_ArrayU8 vm_memory;
 };
 
-// Formatting specifiers for the disassembler.
-struct EEEm_FmtConfig {
-    bool is_address_visible;
-    bool is_uppercase;
-    bool is_address_decimal;
-};
+// EEEm_create_state()
+//
+// Constructs an EEEm state with the desired configuration for emulating some
+// target system. It should be used in conjunction with the target system's
+// configuration builder, although you can build the config yourself.
+//
+// Example:
+//
+//      struct EEEm_Config config = EEEm_create_ee_config();
+//      struct EEEm_State state = EEEm_create_state(config);
+struct EEEm_State EEEm_create_state(struct EEEm_Config config);
 
-// Creates a new VM with the wanted configuration.
-enum EEEm_Error EEEm_setup(struct EEEm_Config config, struct EEEm_State* state);
-
-// Advances the simulation exactly 1 Phi1 transition, or 1 T state.
-enum EEEm_Error EEEm_step(struct EEEm_State* state);
-
-// Advances one M cycle (machine cycle), spans 3 to 5 T states.
-enum EEEm_Error EEEm_mstep(struct EEEm_State* state);
-
-// Advances one full instruction, spans 1 to 5 M cycles.
-enum EEEm_Error EEEm_istep(struct EEEm_State* state);
-
-// Triggers command execution for the next (temporally) closest command queue.
-enum EEEm_Error EEEm_next_event(struct EEEm_State* state);
-
-#endif
+#endif // _EEEM_H_
