@@ -1,12 +1,11 @@
-/* EEEm  Copyright (C) 2026  João Pedro Alves Pinto
- * This program comes with ABSOLUTELY NO WARRANTY. This is
- * free software, and you are welcome to redistribute it
- * under certain conditions; for details, see LICENSE file.
- *
- * This is the main CLI tool for EEEm. Access to its different
- * functionalities is done through flags. Configuration is made
- * passing a JSON file as input.
- */
+// EEEm  Copyright (C) 2026  João Pedro Alves Pinto
+// This program comes with ABSOLUTELY NO WARRANTY. This is
+// free software, and you are welcome to redistribute it
+// under certain conditions; for details, see LICENSE file.
+
+// This is the main CLI tool for EEEm. Access to its different
+// functionalities is done through flags. Configuration is made
+// passing a JSON file as input.
 
 #include "eeem.h"
 
