@@ -10,6 +10,7 @@ include_directories(./include)
 add_library(EEEm
     src/eeem.c
 )
+target_compile_features(EEEm PUBLIC c_std_11)
 
 add_executable(eeem)
 target_sources(eeem
@@ -17,6 +18,7 @@ target_sources(eeem
     src/main.c
 )
 target_link_libraries(eeem EEEm)
+target_compile_features(eeem PUBLIC c_std_11)
 target_precompile_headers(eeem PUBLIC include/pch.h)
 
 if(BUILD_TESTING)
