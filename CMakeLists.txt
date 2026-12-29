@@ -19,7 +19,6 @@ target_sources(eeem
 )
 target_link_libraries(eeem EEEm)
 target_compile_features(eeem PUBLIC c_std_11)
-target_precompile_headers(eeem PUBLIC include/pch.h)
 
 if(BUILD_TESTING)
     enable_testing()
