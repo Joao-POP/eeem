@@ -4,8 +4,18 @@ build/*
 *.gch
 .cache
 
-# Clangd
-compile_commands.json
-
 # CMake
+CMakeUserPresets.json
+CMakeLists.txt.user
+CMakeCache.txt
+CMakeFiles
+CMakeScripts
+Testing
+Makefile
+cmake_install.cmake
+install_manifest.txt
+compile_commands.json
+CTestTestfile.cmake
+_CPack_Packages/
+_deps
 CMakeUserPresets.json
