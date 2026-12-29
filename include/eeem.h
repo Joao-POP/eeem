@@ -81,6 +81,11 @@ struct EEEm_PinLevel {
     uint16_t address_bus;
 };
 
+struct CommandSequence {
+    uint8_t** stacks;
+    size_t index, count, stack_length;
+};
+
 // Processor state.
 // Stepping a state is equivalent to a Phi1 lo-hi transition.
 struct EEEm_State {
@@ -91,8 +96,7 @@ struct EEEm_State {
     struct EEEm_PinLevel pins;
     size_t current_clock_pulse;
     uint8_t* ram_block;
-    uint64_t command_sequence[18];
-    size_t command_index;
+    struct CommandSequence cs;
 };
 
 // Formatting specifiers for the disassembler.

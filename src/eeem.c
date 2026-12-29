@@ -44,6 +44,31 @@ enum EEEm_Error populate_command_sequence(
     return EEEm_Success;
 }
 
+void configure_base_T_states(struct CommandSequence cs) {
+    // Init T1 operations.
+    {
+        uint8_t* T1 = cs.stacks[0];
+        T1[0] = OutputPC;
+        T1[1] = SetStatusToInstructionFetch;
+        T1[2] = OutputStatus;
+        T1[3] = SetTStateT1;
+    }
+
+    // Init T2.
+    {
+        uint8_t* T2 = cs.stacks[1];
+        T2[0] = IncrementPC;
+        T2[1] = SetTStateT2;
+    }
+
+    // Init T3.
+    {
+        uint8_t* T3 = cs.stacks[2];
+        T3[0] = ReadByteToTMP;
+        T3[1] = SetTStateT3;
+    }
+}
+
 // Allocate RAM and resources at runtime.
 enum EEEm_Error EEEm_setup(struct EEEm_Config config,
     struct EEEm_State* state)
@@ -80,14 +105,31 @@ enum EEEm_Error EEEm_setup(struct EEEm_Config config,
 
     state->current_clock_pulse = 0;
     state->status_word = EEEm_InstructionFetch;
-    for (int i = 0; i < EEEM_TCOMMAND_SEQUENCE_MAX_LEN; i += 1) {
-        state->command_sequence[i] = 0;
+
+    // Initialize command sequence stacks to all zeroes.
+    for (int i = 0; i < state->cs.count; i++) {
+        for (int j = 0; j < state->cs.stack_length; j++) {
+            state->cs.stacks[i][j] = 0;
+        }
     }
 
-    INJECT_INSTRUCTION_FETCH_COMMAND_SEQUENCE(state->command_sequence);
-    state->command_index = 0;
+    state->cs.index = 0;
+    configure_base_T_states(state->cs);
 
     return EEEm_Success;
+}
+
+// Transports all instructions from the current index onwards to the start of
+// the command sequence.
+void shift_head(struct CommandSequence cs) {
+    configure_base_T_states(cs);
+
+    for (int i = 0; i < cs.count - cs.index; i++) {
+        uint8_t command;
+
+        while ((command = pop(cs.stacks[cs.index + i])))
+            push(cs.stacks[i], command);
+    }
 }
 
 enum EEEm_Error EEEm_step(struct EEEm_State* state)
@@ -203,21 +245,9 @@ enum EEEm_Error EEEm_step(struct EEEm_State* state)
     }
 
     if (cmd & 1 << ShiftHead) {
-        log_message("Shifting head. Printing old command list:", Info);
-        dump_array(state->command_sequence, 18);
+        log_message("Shifting head.", Info);
 
-        // Copy all command words to the start of the list.
-        int j = 0;
-        for (int i = state->command_index;
-            i < EEEM_TCOMMAND_SEQUENCE_MAX_LEN - state->command_index; ++i) {
-            state->command_sequence[j] = state->command_sequence[i];
-            j += 1;
-        }
-        INJECT_INSTRUCTION_FETCH_COMMAND_SEQUENCE(state->command_sequence);
-        state->command_index = 0;
-
-        log_message("New command list:", Info);
-        dump_array(state->command_sequence, 18);
+        shift_head(state->cs);
     }
 
     return EEEm_Success;
