@@ -9,6 +9,9 @@
 //
 // This header has the stepper and config function declaration for the i8080.
 
+#ifndef _EEEM_STEPPER_EE_
+#define _EEEM_STEPPER_EE_
+
 #include "../eeem.h"
 #include "../errors.h"
 
@@ -22,3 +25,5 @@ struct EEEm_Config EEEm_create_ee_config();
 // The stepper function for the i8080 microprocessor. Expects the emulator
 // state as input and may fail in one of the EEEm_Error failure modes.
 enum EEEm_Error EEEm_step_ee(struct EEEm_State state);
+
+#endif // _EEEM_STEPPER_EE_
