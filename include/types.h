@@ -63,6 +63,14 @@ struct EEEm_State {
 //
 // A union of all types that can be returned by the `EEEm_Result` struct.
 union EEEm_ResultType {
+    uint8_t u8;
+    uint16_t u16;
+    uint32_t u32;
+    uint64_t u64;
+    uint8_t i8;
+    uint16_t i16;
+    uint32_t i32;
+    uint64_t i64;
     struct EEEm_ArrayU8 ArrayU8;
     struct EEEm_State State;
 };
