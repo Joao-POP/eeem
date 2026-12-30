@@ -13,6 +13,9 @@
 #ifndef _EEEM_LOGS_H_
 #define _EEEM_LOGS_H_
 
+#include <stdint.h>
+#include <stdio.h>
+
 enum LogLevel {
     Info,
     Warn,
@@ -24,7 +27,7 @@ enum LogLevel {
 //
 // This procedure can print a `message` to `stderr`, with a prefixed warning
 // level enumerated in `LogLevel`.
-void log_message(char const *const message, enum LogLevel level)
+void log_message(char const* const message, enum LogLevel level)
 {
     switch (level) {
     case Info:
@@ -50,7 +53,8 @@ void log_message(char const *const message, enum LogLevel level)
 // This procedure dumps a uint64_t array to `stderr` as a hex dump.
 //
 // TODO: Convert this to use EEEm_Array.
-void dump_array(uint64_t* array, size_t array_length) {
+void dump_array(uint64_t* array, size_t array_length)
+{
     for (int i = 0; i < array_length; i++) {
         fprintf(stderr, "\t%.16lx\n", array[i]);
     }
