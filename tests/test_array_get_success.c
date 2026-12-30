@@ -16,12 +16,11 @@
 
 int test_array_get_success()
 {
-    int32_t const debug_pattern = 0x0fabdcdef;
     int32_t const value = 0xaa;
     size_t const size = 64;
     size_t const index = 5;
 
-    struct EEEm_Result result = EEEm_Array_create_init(debug_pattern, size);
+    struct EEEm_Result result = EEEm_Array_create_init(i32_debug_pattern, size);
     struct EEEm_ArrayI32 a = result.v.ArrayI32;
     EEEm_Array_set(&a, 5, value);
     struct EEEm_Result got = EEEm_Array_get(a, index);

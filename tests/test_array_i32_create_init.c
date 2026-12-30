@@ -16,12 +16,11 @@
 
 int test_array_i32_create_init()
 {
-    int32_t const pattern = 0xefabcdef;
     size_t const size = 1024;
-    struct EEEm_Result result = EEEm_Array_create_init(pattern, size);
+    struct EEEm_Result result = EEEm_Array_create_init(i32_debug_pattern, size);
 
     for (int i = 0; i < size; ++i) {
-        EXPECT_EQUAL(result.v.ArrayI32.elements[i], pattern, "%x");
+        EXPECT_EQUAL(result.v.ArrayI32.elements[i], i32_debug_pattern, "%x");
     }
 
     return 0;

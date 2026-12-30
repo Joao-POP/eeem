@@ -1,4 +1,3 @@
-
 // EEEm  Copyright (C) 2026  João Pedro Alves Pinto
 // This program comes with ABSOLUTELY NO WARRANTY. This is
 // free software, and you are welcome to redistribute it
@@ -17,12 +16,11 @@
 
 int test_array_u8_create_init()
 {
-    uint8_t const pattern = 0xaa;
     size_t const size = 4096;
-    struct EEEm_Result result = EEEm_Array_create_init(pattern, size);
+    struct EEEm_Result result = EEEm_Array_create_init(u8_debug_pattern, size);
 
     for (int i = 0; i < size; ++i) {
-        EXPECT_EQUAL(result.v.ArrayU8.elements[i], pattern, "%x");
+        EXPECT_EQUAL(result.v.ArrayU8.elements[i], u8_debug_pattern, "%x");
     }
 
     return 0;
