@@ -6,6 +6,8 @@ set(test_to_run
     test_array_get_success.c
     test_array_get_failure.c
     test_array_set_len_valid.c
+    test_array_set_len_out_of_bounds.c
+    test_array_set_success.c
 )
 
 create_test_sourcelist(tests tests.c ${test_to_run})
