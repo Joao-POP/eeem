@@ -14,7 +14,7 @@ struct EEEm_Config EEEm_create_ee_config()
 {
     struct EEEm_Config ee_config = {
         .register_file_size = 8,
-        .system_memory_size = 64,
+        .system_memory_size = 16384,
         .vm_memory_size = 64,
     };
 
