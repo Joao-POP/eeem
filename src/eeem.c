@@ -9,9 +9,9 @@
 
 #include <assert.h>
 
+#include "arrays.h"
 #include "eeem.h"
 #include "result.h"
-#include "arrays.h"
 
 struct EEEm_Result EEEm_create_state(struct EEEm_Config config)
 {
