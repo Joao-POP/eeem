@@ -1,8 +1,7 @@
-# TODO: Update this.
 set(test_to_run
-    adds_two.c
-    nop.c
-    mov.c
+    test_result_ok.c
+    test_result_error.c
+    test_array_create_init.c
 )
 
 create_test_sourcelist(tests tests.c ${test_to_run})
