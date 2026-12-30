@@ -16,7 +16,7 @@
 #include "result.h"
 
 #define CHECK_BOUNDS(len, index, ret)                                          \
-    if (index < 0 || index > len) {                                            \
+    if (index < 0 || index >= len) {                                           \
         return ret;                                                            \
     }
 
