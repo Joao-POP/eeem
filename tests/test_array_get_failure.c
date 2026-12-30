@@ -16,7 +16,7 @@
 
 int test_array_get_failure()
 {
-    int32_t const debug_pattern = 0xabcd;
+    int32_t const debug_pattern = 0x7FABCDEF;
     int32_t const value = 0xaa;
     size_t const size = 20;
     size_t const index = 20;
