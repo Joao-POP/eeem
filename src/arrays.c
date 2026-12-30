@@ -15,13 +15,30 @@
 #include "arrays.h"
 #include "result.h"
 
-uint8_t* EEEm_ArrayU8_get(struct EEEm_ArrayU8 a, size_t index)
-{
-    if (index < 0 || index > a.len) {
-        return NULL;
+#define CHECK_BOUNDS(len, index, ret)                                          \
+    if (index < 0 || index > len) {                                            \
+        return ret;                                                            \
     }
 
-    return &a.elements[index];
+struct EEEm_Result EEEm_ArrayU8_get(struct EEEm_ArrayU8 a, size_t index)
+{
+    CHECK_BOUNDS(a.len, index, EEEm_Result_error(EEEm_IndexOutOfBounds));
+
+    union EEEm_ResultType r = { .u8 = a.elements[index] };
+    return EEEm_Result_ok(r);
+}
+
+enum EEEm_Error EEEm_ArrayU8_set(
+    struct EEEm_ArrayU8* a, size_t index, uint8_t value)
+{
+    CHECK_BOUNDS(a->size, index, EEEm_IndexOutOfBounds);
+
+    if (index > a->len) {
+        a->len = index + 1;
+    }
+
+    a->elements[index] = value;
+    return EEEm_Success;
 }
 
 struct EEEm_Result EEEm_ArrayU8_create(size_t size)
@@ -60,13 +77,25 @@ struct EEEm_Result EEEm_ArrayU8_create_init(uint8_t initial_value, size_t size)
     return a;
 }
 
-int32_t* EEEm_ArrayI32_get(struct EEEm_ArrayI32 a, size_t index)
+struct EEEm_Result EEEm_ArrayI32_get(struct EEEm_ArrayI32 a, size_t index)
 {
-    if (index < 0 || index > a.len) {
-        return NULL;
+    CHECK_BOUNDS(a.len, index, EEEm_Result_error(EEEm_IndexOutOfBounds));
+
+    union EEEm_ResultType r = { .i32 = a.elements[index] };
+    return EEEm_Result_ok(r);
+}
+
+enum EEEm_Error EEEm_ArrayI32_set(
+    struct EEEm_ArrayI32 *a, size_t index, int32_t value)
+{
+    CHECK_BOUNDS(a->size, index, EEEm_IndexOutOfBounds);
+
+    if (index > a->len) {
+        a->len = index + 1;
     }
 
-    return &a.elements[index];
+    a->elements[index] = value;
+    return EEEm_Success;
 }
 
 struct EEEm_Result EEEm_ArrayI32_create(size_t size)
@@ -84,7 +113,6 @@ struct EEEm_Result EEEm_ArrayI32_create(size_t size)
     };
 
     union EEEm_ResultType r = { .ArrayI32 = a };
-
     return EEEm_Result_ok(r);
 }
 
