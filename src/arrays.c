@@ -38,7 +38,7 @@ struct EEEm_Result EEEm_ArrayU8_create(size_t size)
         .size = size,
     };
 
-    union EEEm_ResultType r = { a };
+    union EEEm_ResultType r = { .ArrayU8 = a };
 
     return EEEm_Result_ok(r);
 }
