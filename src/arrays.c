@@ -59,3 +59,48 @@ struct EEEm_Result EEEm_ArrayU8_create_init(uint8_t initial_value, size_t size)
 #endif
     return a;
 }
+
+int32_t* EEEm_ArrayI32_get(struct EEEm_ArrayI32 a, size_t index)
+{
+    if (index < 0 || index > a.len) {
+        return NULL;
+    }
+
+    return &a.elements[index];
+}
+
+struct EEEm_Result EEEm_ArrayI32_create(size_t size)
+{
+    int32_t* elements = (int32_t*)malloc(size);
+
+    if (elements == NULL) {
+        return EEEm_Result_error(EEEm_FailedAllocation);
+    }
+
+    struct EEEm_ArrayI32 a = {
+        .elements = elements,
+        .len = 0,
+        .size = size,
+    };
+
+    union EEEm_ResultType r = { .ArrayI32 = a };
+
+    return EEEm_Result_ok(r);
+}
+
+struct EEEm_Result EEEm_ArrayI32_create_init(int32_t initial_value, size_t size)
+{
+    struct EEEm_Result a = EEEm_ArrayU8_create(size);
+
+    if (!(a.e == EEEm_Success)) {
+        return a;
+    }
+
+#ifdef __STDC_LIB_EXT1__
+    set_constraint_handler_s(abort_handler_s);
+    memset_s(a.v.ArrayU8.elements, size, initial_value, size);
+#else
+    memset(a.v.ArrayI32.elements, initial_value, size);
+#endif
+    return a;
+}

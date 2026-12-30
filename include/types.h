@@ -29,6 +29,15 @@ struct EEEm_ArrayU8 {
     size_t size;
 };
 
+// EEEm_ArrayI32
+//
+// An `int32_t` bounds checked array.
+struct EEEm_ArrayI32 {
+    int32_t* elements;
+    size_t len;
+    size_t size;
+};
+
 // EEEm_Config
 //
 // Defines startup values for `EEEm_State`. These can be set by hand but should
@@ -72,6 +81,7 @@ union EEEm_ResultType {
     uint32_t i32;
     uint64_t i64;
     struct EEEm_ArrayU8 ArrayU8;
+    struct EEEm_ArrayI32 ArrayI32;
     struct EEEm_State State;
 };
 
