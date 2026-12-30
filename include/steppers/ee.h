@@ -12,8 +12,7 @@
 #ifndef _EEEM_STEPPER_EE_
 #define _EEEM_STEPPER_EE_
 
-#include "../eeem.h"
-#include "../errors.h"
+#include "../types.h"
 
 // EEEm_create_ee_config()
 //
