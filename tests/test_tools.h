@@ -28,14 +28,14 @@
 // Debug patterns for examining memory errors.
 //
 // clang-format off
-  int8_t const i8_debug_pattern  = 0x7A;
- int16_t const i16_debug_pattern = 0x7FBC;
- int32_t const i32_debug_pattern = 0x7FABCDEF;
- int64_t const i64_debug_pattern = 0x7FABCDEFCFABCDEF;
- uint8_t const u8_debug_pattern  = 0xFE;
-uint16_t const u16_debug_pattern = 0xCDFE;
-uint32_t const u32_debug_pattern = 0xFFABCDEF;
-uint64_t const u64_debug_pattern = 0xEFABCDEFCFABCDEF;
+extern   int8_t const  i8_debug_pattern;
+extern  int16_t const i16_debug_pattern;
+extern  int32_t const i32_debug_pattern;
+extern  int64_t const i64_debug_pattern;
+extern  uint8_t const  u8_debug_pattern;
+extern uint16_t const u16_debug_pattern;
+extern uint32_t const u32_debug_pattern;
+extern uint64_t const u64_debug_pattern;
 // clang-format on
 
 #endif // _TEST_TOOLS_H_

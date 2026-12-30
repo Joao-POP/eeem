@@ -5,11 +5,17 @@ set(test_to_run
     test_array_i32_create_init.c
     test_array_get_success.c
     test_array_get_failure.c
+    test_array_set_len_valid.c
 )
 
 create_test_sourcelist(tests tests.c ${test_to_run})
 
-add_executable(testeeem ${tests})
+add_executable(testeeem
+    ${tests}
+
+    # For test_tools header.
+    test_tools.c
+)
 target_link_libraries(testeeem EEEm)
 
 foreach(test ${test_to_run})
