@@ -15,13 +15,13 @@ add_library(EEEm
 )
 target_compile_features(EEEm PUBLIC c_std_11)
 
-add_executable(eeem)
-target_sources(eeem
+add_executable(eeemmo)
+target_sources(eeemmo
   PRIVATE
     src/main.c
 )
-target_link_libraries(eeem EEEm)
-target_compile_features(eeem PUBLIC c_std_11)
+target_link_libraries(eeemmo EEEm)
+target_compile_features(eeemmo PUBLIC c_std_11)
 
 if(BUILD_TESTING)
     enable_testing()
@@ -33,10 +33,10 @@ if(
     (CMAKE_C_COMPILER_ID STREQUAL "MSVC") OR
     (CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
 )
-    target_compile_options(eeem PRIVATE /W4)
+    target_compile_options(eeemmo PRIVATE /W4)
 elseif(
     (CMAKE_C_COMPILER_ID STREQUAL "GNU") OR
     (CMAKE_C_COMPILER_ID MATCHES "Clang")
 )
-    target_compile_options(eeem PRIVATE -Wall -Wextra)
+    target_compile_options(eeemmo PRIVATE -Wall -Wextra)
 endif()

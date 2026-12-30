@@ -7,8 +7,9 @@
 // File: main.c
 // ----------------------------------------------------------------------------
 //
-// This is the monitor tool for EEEm. Access to its different functionalities
-// is done through flags. Commands are interpreted as the prompt appears.
+// This is the monitor tool for EEEm, or `eeemmo`. Access to its different
+// functionalities is done through flags. Commands are interpreted as the
+// prompt appears.
 
 #include <ctype.h>
 #include <libgen.h>

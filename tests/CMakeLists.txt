@@ -1,3 +1,4 @@
+# TODO: Update this.
 set(test_to_run
     adds_two.c
     nop.c
