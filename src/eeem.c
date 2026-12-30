@@ -25,13 +25,13 @@ struct EEEm_Result EEEm_create_state(struct EEEm_Config config)
         return registers;
     }
 
-    struct EEEm_Result system_memory = EEEm_Array_create_init((uint8_t)0, config.register_file_size);
+    struct EEEm_Result system_memory = EEEm_Array_create_init((uint8_t)0, config.system_memory_size);
 
     if (!(system_memory.e == EEEm_Success)) {
         return registers;
     }
 
-    struct EEEm_Result vm_memory = EEEm_Array_create_init((uint8_t)0, config.register_file_size);
+    struct EEEm_Result vm_memory = EEEm_Array_create_init((uint8_t)0, config.vm_memory_size);
 
     if (!(vm_memory.e == EEEm_Success)) {
         return registers;
