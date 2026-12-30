@@ -1,7 +1,8 @@
 set(test_to_run
     test_result_ok.c
     test_result_error.c
-    test_array_create_init.c
+    test_array_u8_create_init.c
+    test_array_i32_create_init.c
 )
 
 create_test_sourcelist(tests tests.c ${test_to_run})
