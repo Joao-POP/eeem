@@ -1,0 +1,61 @@
+// EEEm  Copyright (C) 2026  João Pedro Alves Pinto
+// This program comes with ABSOLUTELY NO WARRANTY. This is
+// free software, and you are welcome to redistribute it
+// under certain conditions; for details, see LICENSE file.
+//
+// ----------------------------------------------------------------------------
+// File: arrays.c
+// ----------------------------------------------------------------------------
+
+#define __STDC_WANT_LIB_EXT1__ 1
+
+#include <stdlib.h>
+#include <string.h>
+
+#include "arrays.h"
+#include "result.h"
+
+uint8_t* EEEm_ArrayU8_get(struct EEEm_ArrayU8 a, size_t index)
+{
+    if (index < 0 || index > a.len) {
+        return NULL;
+    }
+
+    return &a.elements[index];
+}
+
+struct EEEm_Result EEEm_ArrayU8_create(size_t size)
+{
+    uint8_t* elements = (uint8_t*)malloc(size);
+
+    if (elements == NULL) {
+        return EEEm_Result_error(EEEm_FailedAllocation);
+    }
+
+    struct EEEm_ArrayU8 a = {
+        .elements = elements,
+        .len = 0,
+        .size = size,
+    };
+
+    union EEEm_ResultType r = { a };
+
+    return EEEm_Result_ok(r);
+}
+
+struct EEEm_Result EEEm_ArrayU8_create_init(uint8_t initial_value, size_t size)
+{
+    struct EEEm_Result a = EEEm_ArrayU8_create(size);
+
+    if (!(a.e == EEEm_Success)) {
+        return a;
+    }
+
+#ifdef __STDC_LIB_EXT1__
+    set_constraint_handler_s(abort_handler_s);
+    memset_s(a.v.ArrayU8.elements, size, initial_value, size);
+#else
+    memset(a.v.ArrayU8.elements, initial_value, size);
+#endif
+    return a;
+}
