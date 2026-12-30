@@ -24,7 +24,7 @@
 // Example:
 //
 //      struct EEEm_Config config = EEEm_create_ee_config();
-//      struct EEEm_State state = EEEm_create_state(config);
+//      struct EEEm_Result result = EEEm_create_state(config);
 struct EEEm_Result EEEm_create_state(struct EEEm_Config config);
 
 #endif // _EEEM_H_
