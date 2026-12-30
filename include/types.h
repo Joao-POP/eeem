@@ -15,9 +15,9 @@
 #ifndef _EEEM_TYPES_H_
 #define _EEEM_TYPES_H_
 
-#include <stdint.h>
-#include <stddef.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 // EEEm_ArrayU8
 //
