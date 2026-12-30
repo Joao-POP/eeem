@@ -9,6 +9,9 @@ include_directories(./include)
 
 add_library(EEEm
     src/eeem.c
+    src/arrays.c
+    src/result.c
+    src/steppers/ee.c
 )
 target_compile_features(EEEm PUBLIC c_std_11)
 
