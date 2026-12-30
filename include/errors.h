@@ -14,12 +14,13 @@
 #define _EEEM_ERRORS_H_
 
 enum EEEm_Error {
-    EEEm_Success,
-    EEEm_UnknownInstruction,
-    EEEm_UnknownTState,
-    EEEm_UnknownMachineCycle,
-    EEEm_FailedToAllocRamBlock,
-    EEEm_FailedAllocation,
+    EEEm_Success = 0,
+    EEEm_UnknownInstruction = 10,
+    EEEm_UnknownTState = 20,
+    EEEm_UnknownMachineCycle = 30,
+    EEEm_FailedToAllocRamBlock = 40,
+    EEEm_FailedAllocation = 50,
+    EEEm_IndexOutOfBounds = 60,
 };
 
 #endif // _EEEM_ERRORS_H_
