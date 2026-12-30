@@ -18,6 +18,6 @@ int test_result_error()
 {
     struct EEEm_Result result = EEEm_Result_error(EEEm_FailedAllocation);
 
-    EXPECT_EQUAL(result.e, EEEm_FailedAllocation);
+    EXPECT_EQUAL(result.e, EEEm_FailedAllocation, "%d");
     return 0;
 }

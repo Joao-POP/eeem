@@ -19,6 +19,6 @@ int test_result_ok()
     union EEEm_ResultType r = { .u32 = val };
     struct EEEm_Result result = EEEm_Result_ok(r);
 
-    EXPECT_EQUAL(result.v.u32, val);
+    EXPECT_EQUAL(result.v.u32, val, "%d");
     return 0;
 }

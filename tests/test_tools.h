@@ -15,9 +15,10 @@
 
 #include <stdio.h>
 
-#define EXPECT_EQUAL(lhs, rhs)                                                 \
+#define EXPECT_EQUAL(lhs, rhs, fmt)                                            \
     if (lhs != rhs) {                                                          \
-        fprintf(stderr, "Expected " #lhs " == " #rhs ", but got %d == %d.\n",  \
+        fprintf(stderr,                                                        \
+            "Expected " #lhs " == " #rhs ", but got " fmt " == " fmt ".\n",    \
             lhs, rhs);                                                         \
         return 1;                                                              \
     }
