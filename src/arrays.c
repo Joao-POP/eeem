@@ -90,17 +90,18 @@ struct EEEm_Result EEEm_ArrayI32_create(size_t size)
 
 struct EEEm_Result EEEm_ArrayI32_create_init(int32_t initial_value, size_t size)
 {
-    struct EEEm_Result a = EEEm_ArrayU8_create(size);
+    struct EEEm_Result result = EEEm_ArrayU8_create(size);
 
-    if (!(a.e == EEEm_Success)) {
-        return a;
+    if (!(result.e == EEEm_Success)) {
+        return result;
     }
 
-#ifdef __STDC_LIB_EXT1__
-    set_constraint_handler_s(abort_handler_s);
-    memset_s(a.v.ArrayU8.elements, size, initial_value, size);
-#else
-    memset(a.v.ArrayI32.elements, initial_value, size);
-#endif
-    return a;
+    struct EEEm_ArrayI32 a = result.v.ArrayI32;
+
+    for (int i = 0; i < size; i++) {
+        a.elements[i] = initial_value;
+    }
+
+    union EEEm_ResultType r = { .ArrayI32 = a};
+    return EEEm_Result_ok(r);
 }
