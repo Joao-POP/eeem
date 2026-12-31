@@ -7,12 +7,34 @@
 // File: ee.h
 // ----------------------------------------------------------------------------
 //
-// This header has the stepper and config function declaration for the i8080.
+// This header has the stepper and config function definition for the i8080, as
+// well as the memory layout for its registers and VM.
 
 #ifndef _EEEM_STEPPER_EE_
 #define _EEEM_STEPPER_EE_
 
 #include "../types.h"
+
+// enum RegisterIndex
+//
+// Specifies where each register is in the register file.
+// clang-format off
+enum RegisterIndex {
+    B, C, D, E, H, L, // General purpose.
+    A,                // Accumulator.
+    W, Z, TMP,        // Internal use only.
+    PCl, PCh,         // Program counter 'low' and 'high' bytes.
+};
+// clang-format on
+
+// enum VMMap
+//
+// Lays out where the command list and emulation specific memory sit.
+enum VMMap {
+    PSW, // Program Status Word.
+    AddrBusLow,
+    AddrBusHigh // Address bus lines.
+};
 
 // EEEm_create_ee_config()
 //
