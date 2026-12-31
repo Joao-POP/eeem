@@ -24,8 +24,12 @@ struct EEEm_Config EEEm_create_ee_config()
     return ee_config;
 }
 
-// TODO: Implement this.
 enum EEEm_Error EEEm_step_ee(struct EEEm_State state)
 {
+    struct EEEm_Result result = EEEm_Array_get(state.registers, PCl);
+    uint8_t contents_PCl = result.v.u8;
+
+    EEEm_Array_set(&state.vm_memory, AddrBusLow, contents_PCl);
+
     return EEEm_Success;
 }

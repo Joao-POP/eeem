@@ -10,6 +10,7 @@ set(test_to_run
     test_array_set_success.c
     test_create_ee_config.c
     test_create_state.c
+    test_ee_step_loads_address_bus.c
 )
 
 create_test_sourcelist(tests tests.c ${test_to_run})
