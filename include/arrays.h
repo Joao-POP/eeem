@@ -29,8 +29,8 @@
 //          // deal with error
 //      }
 #define EEEm_Array_get(a, index)                                               \
-    _Generic((a.elements),                                                     \
-        uint8_t: EEEm_ArrayU8_get,                                             \
+    _Generic((*a.elements),                                                     \
+        uint8_t: EEEm_ArrayU8_get,                                            \
         default: EEEm_ArrayI32_get)(a, index)
 
 // EEEm_Array_create_init()
@@ -48,7 +48,7 @@
 // fail if the index is out of bounds. Setting an element also changes the
 // array's `len` to the farthest out element that was set.
 #define EEEm_Array_set(a, index, value)                                        \
-    _Generic((a.elements),                                                     \
+    _Generic((**a.elements),                                                   \
         uint8_t: EEEm_ArrayU8_set,                                             \
         default: EEEm_ArrayI32_set)(a, index, value)
 
