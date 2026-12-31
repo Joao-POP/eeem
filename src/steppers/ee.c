@@ -8,12 +8,15 @@
 // ----------------------------------------------------------------------------
 
 #include "steppers/ee.h"
+#include "arrays.h"
 #include "errors.h"
+#include "result.h"
+#include "types.h"
 
 struct EEEm_Config EEEm_create_ee_config()
 {
     struct EEEm_Config ee_config = {
-        .register_file_size = 8,
+        .register_file_size = 16,
         .system_memory_size = 16384,
         .vm_memory_size = 64,
     };

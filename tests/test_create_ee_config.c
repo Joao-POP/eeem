@@ -17,7 +17,7 @@ int test_create_ee_config()
 {
     struct EEEm_Config config = EEEm_create_ee_config();
 
-    size_t expected_register_file_size = 8;
+    size_t expected_register_file_size = 16;
     size_t expected_system_memory_size = 16384;
     size_t expected_vm_memory_size = 64;
 
